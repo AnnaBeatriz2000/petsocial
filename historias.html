@@ -1,0 +1,491 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórias de Sucesso - PetSocial 🐾</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #fdf2f8 45%, #f3e8ff 100%);
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #831843, #a21caf);
+      box-shadow: 0 4px 20px rgba(131, 24, 67, 0.2);
+    }
+
+    .story-card {
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.15);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1px solid #fbcfe8;
+    }
+
+    .story-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(236, 72, 153, 0.25);
+    }
+
+    .story-images {
+      position: relative;
+      height: 320px;
+      overflow: hidden;
+      background: #f3f4f6;
+      display: flex;
+    }
+
+    .story-before, .story-after {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .story-before img, .story-after img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-label {
+      position: absolute;
+      top: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      padding: 6px 10px;
+      z-index: 10;
+    }
+
+    .story-before .story-label {
+      left: 12px;
+      background: rgba(148, 163, 184, 0.95);
+      color: white;
+    }
+
+    .story-after .story-label {
+      right: 12px;
+      background: rgba(236, 72, 153, 0.95);
+      color: white;
+    }
+
+    .story-arrow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      z-index: 5;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      opacity: 0.85;
+    }
+
+    .story-content {
+      padding: 20px;
+    }
+
+    .story-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    .story-meta {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .story-desc {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .story-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .story-footer button {
+      flex: 1;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-love {
+      background: linear-gradient(135deg, #ec4899, #f472b6);
+      color: white;
+    }
+
+    .btn-love:hover { transform: scale(1.05); }
+
+    .btn-share {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    .btn-share:hover { background: #e5e7eb; }
+
+    .hero {
+      background: linear-gradient(160deg, #831843, #a21caf, #db2777);
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .add-story-btn {
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .add-story-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.45);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      border-color: #ec4899;
+      background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+      color: #be185d;
+    }
+
+    .filter-btn:hover {
+      border-color: #ec4899;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #f3f4f6;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #ec4899;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="landing.html" class="flex items-center gap-2 text-white font-black text-xl no-underline hover:opacity-90">
+        <span class="text-2xl">🐾</span>
+        <span>PetSocial</span>
+      </a>
+      <div class="flex gap-4 text-white text-sm font-semibold">
+        <a href="landing.html" class="hover:text-pink-200 transition">Home</a>
+        <a href="login.html" class="hover:text-pink-200 transition">Login</a>
+        <a href="ongs.html" class="hover:text-pink-200 transition">ONGs</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Histórias de Sucesso 📈</h1>
+    <p>Veja transformações incríveis de vidas antes e depois da adoção.</p>
+    <button class="add-story-btn" onclick="mostrarFormularioStory()">
+      📔 Compartilhe Sua História
+    </button>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-6 py-12">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="stat-card">
+        <div class="stat-number">42</div>
+        <div class="stat-label">Adoções Bem-sucedidas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">12</div>
+        <div class="stat-label">Histórias Compartilhadas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">❤️ 238</div>
+        <div class="stat-label">Reações de Amor</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filtrarHistorias('todas')">Todas</button>
+      <button class="filter-btn" onclick="filtrarHistorias('caes')">🐕 Cães</button>
+      <button class="filter-btn" onclick="filtrarHistorias('gatos')">🐱 Gatos</button>
+      <button class="filter-btn" onclick="filtrarHistorias('outros')">🐾 Outros</button>
+    </div>
+
+    <div id="storiesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    </div>
+
+  </div>
+
+  <div id="modalStory" style="display:none" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <h2 class="text-2xl font-black text-gray-900 mb-4">Compartilhe Sua História 🐾</h2>
+      
+      <div class="space-y-4">
+        <input id="storyPetName" type="text" placeholder="Nome do pet" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 focus:outline-none">
+        <input id="storyTutorName" type="text" placeholder="Seu nome" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 focus:outline-none">
+        
+        <select id="storyType" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 focus:outline-none">
+          <option value="caes">🐶 Cachorro</option>
+          <option value="gatos">🐱 Gato</option>
+          <option value="outros">🐰 Outros</option>
+        </select>
+
+        <textarea id="storyDesc" placeholder="Conte-nos sua história..." class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 focus:outline-none h-20 resize-none"></textarea>
+
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-1">Foto ANTES</label>
+          <input id="storyBefore" type="file" accept="image/*" class="w-full text-sm">
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-1">Foto DEPOIS</label>
+          <input id="storyAfter" type="file" accept="image/*" class="w-full text-sm">
+        </div>
+
+        <div class="flex gap-3 pt-4">
+          <button onclick="salvarStory()" class="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 rounded-lg transition">
+            ✨ Publicar
+          </button>
+          <button onclick="fecharModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 rounded-lg transition">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BIN_ID = "6a24bf56da38895dfe92f511";
+    const API_KEY = "$2a$10$QIrE3mo4f9n3TmF5qETxkuB8cnAq2vVI7T8tPB0MzUKPwQCwOfKny";
+    const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+    let stories = [];
+    let filtroAtivo = 'todas';
+
+    async function carregarHistorias() {
+      try {
+        const res = await fetch(URL, { headers: { "X-Master-Key": API_KEY } });
+        const data = await res.json();
+        stories = data.record.stories || [];
+        renderizarHistorias();
+      } catch(e) {
+        console.error(e);
+        renderizarHistorias();
+      }
+    }
+
+    function renderizarHistorias() {
+      const container = document.getElementById('storiesContainer');
+      const filtradas = stories.filter(s => filtroAtivo === 'todas' || s.tipo === filtroAtivo);
+
+      if (filtradas.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-gray-500">Nenhuma história encontrada ainda. Seja o primeiro a compartilhar!</p>';
+        return;
+      }
+
+      container.innerHTML = filtradas.map(s => `
+        <div class="story-card">
+          <div class="story-images">
+            <div class="story-before">
+              <img src="${s.fotoBefore}" alt="Antes">
+              <span class="story-label">Antes</span>
+            </div>
+            <div class="story-arrow">→</div>
+            <div class="story-after">
+              <img src="${s.fotoAfter}" alt="Depois">
+              <span class="story-label">Depois</span>
+            </div>
+          </div>
+          <div class="story-content">
+            <div class="story-title">${s.nomePet}</div>
+            <div class="story-meta">
+              <span>👤 ${s.tutorNome}</span>
+              <span>📅 ${new Date(s.data).toLocaleDateString('pt-BR')}</span>
+            </div>
+            <p class="story-desc">${s.descricao}</p>
+            <div class="story-footer">
+              <button class="btn-love" onclick="reagirStory(${s.id})">❤️ Amor (${s.reacoes || 0})</button>
+              <button class="btn-share" onclick="compartilharStory('${s.nomePet}')">📤 Compartilhar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filtrarHistorias(filtro) {
+      filtroAtivo = filtro;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderizarHistorias();
+    }
+
+    function mostrarFormularioStory() {
+      document.getElementById('modalStory').style.display = 'flex';
+    }
+
+    function fecharModal() {
+      document.getElementById('modalStory').style.display = 'none';
+    }
+
+    function salvarStory() {
+      const nome = document.getElementById('storyPetName').value.trim();
+      const tutor = document.getElementById('storyTutorName').value.trim();
+      const tipo = document.getElementById('storyType').value;
+      const desc = document.getElementById('storyDesc').value.trim();
+      const fileBefore = document.getElementById('storyBefore').files[0];
+      const fileAfter = document.getElementById('storyAfter').files[0];
+
+      if (!nome || !tutor || !desc || !fileBefore || !fileAfter) {
+        alert('Preencha todos os campos!');
+        return;
+      }
+
+      const readerBefore = new FileReader();
+      const readerAfter = new FileReader();
+      let countLoaded = 0;
+      let fotoBefore, fotoAfter;
+
+      readerBefore.onload = (e) => {
+        fotoBefore = e.target.result;
+        countLoaded++;
+        if (countLoaded === 2) publicarStory(nome, tutor, tipo, desc, fotoBefore, fotoAfter);
+      };
+
+      readerAfter.onload = (e) => {
+        fotoAfter = e.target.result;
+        countLoaded++;
+        if (countLoaded === 2) publicarStory(nome, tutor, tipo, desc, fotoBefore, fotoAfter);
+      };
+
+      readerBefore.readAsDataURL(fileBefore);
+      readerAfter.readAsDataURL(fileAfter);
+    }
+
+    async function publicarStory(nome, tutor, tipo, desc, fotoBefore, fotoAfter) {
+      stories.unshift({
+        id: Date.now(),
+        nomePet: nome,
+        tutorNome: tutor,
+        tipo,
+        descricao: desc,
+        fotoBefore,
+        fotoAfter,
+        data: new Date().toISOString(),
+        reacoes: 0
+      });
+
+      try {
+        await fetch(URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+          body: JSON.stringify({ stories })
+        });
+      } catch(e) { console.error(e); }
+
+      document.getElementById('modalStory').style.display = 'none';
+      document.getElementById('storyPetName').value = '';
+      document.getElementById('storyTutorName').value = '';
+      document.getElementById('storyDesc').value = '';
+      document.getElementById('storyBefore').value = '';
+      document.getElementById('storyAfter').value = '';
+
+      renderizarHistorias();
+    }
+
+    function reagirStory(id) {
+      const s = stories.find(x => x.id === id);
+      if(s) s.reacoes = (s.reacoes || 0) + 1;
+      renderizarHistorias();
+    }
+
+    function compartilharStory(nome) {
+      const texto = `Que história linda de adoção! 🐾 Vi no @PetSocial: ${nome} encontrou sua família! Visite: https://annabeatriz2000.github.io/petsocial/`;
+      if(navigator.share) {
+        navigator.share({ title: 'PetSocial', text: texto });
+      } else {
+        alert(texto);
+      }
+    }
+
+    carregarHistorias();
+  </script>
+</body>
+</html>
