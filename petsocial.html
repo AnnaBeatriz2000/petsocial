@@ -230,6 +230,14 @@ body {
 </div>
 </div>
 </div>
+
+  <a href="historias.html" class="bg-gradient-to-r from-rose-500 to-red-500 text-white p-3 rounded-xl shadow font-bold text-sm hover:shadow-lg transition flex items-center justify-center gap-2">
+    ✨ Ver Histórias de Sucesso
+  </a>
+  
+  <a href="landing.html" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-3 rounded-xl shadow font-bold text-sm hover:shadow-lg transition flex items-center justify-center gap-2">
+    🏠 Voltar à Landing
+  </a>
  
   <div id="adminPanel" class="hidden bg-black text-white p-4 rounded-xl space-y-3">
 <h2 class="font-bold text-sm text-pink-400 flex items-center gap-1">🛡️ Painel de Controle</h2>
@@ -312,7 +320,7 @@ body {
     <div class="bg-white p-3 rounded-xl shadow border flex gap-3 overflow-x-auto" id="stories"></div>
 
     <!-- Search and Stats Section -->
-    <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow p-4 text-white">
         <p class="text-sm font-semibold mb-2">🔍 Buscar Pet</p>
         <input id="searchPet" placeholder="Nome do pet..." type="text" class="w-full px-3 py-2 rounded text-black text-sm" oninput="buscarPet()">
@@ -324,6 +332,10 @@ body {
       <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl shadow p-4 text-white">
         <p class="text-sm font-semibold mb-2">📊 Dashboard</p>
         <button onclick="mostrarEstatisticas()" class="w-full bg-white text-pink-600 font-bold py-2 rounded hover:bg-pink-50 text-sm">Ver Stats</button>
+      </div>
+      <div class="bg-gradient-to-r from-rose-500 to-red-500 rounded-xl shadow p-4 text-white">
+        <p class="text-sm font-semibold mb-2">✨ Histórias</p>
+        <a href="historias.html" class="w-full bg-white text-red-600 font-bold py-2 rounded hover:bg-red-50 text-sm block text-center">Ver Sucesso</a>
       </div>
     </div>
  
