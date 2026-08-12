@@ -444,18 +444,24 @@ async function carregar(){
 
   try {
     const res = await fetch(URL, { headers: { "X-Master-Key": API_KEY } });
-    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(`Não foi possível carregar os dados (${res.status}).`)
+    }
 
-    posts = data.record.posts || [];
-    stories = data.record.stories || [];
-    chats = data.record.chats || [];
+    const data = await res.json();
+    const record = data.record || {};
+
+    posts = Array.isArray(record.posts) ? record.posts : [];
+    stories = Array.isArray(record.stories) ? record.stories : [];
+    chats = Array.isArray(record.chats) ? record.chats : [];
 
     render();
   } catch(e){
     console.error(e)
+    alert("Não foi possível carregar os dados agora. Tente novamente em instantes.")
+  } finally {
+    syncAtivo = false
   }
-
-  syncAtivo = false
 }
 
 // --- dados ---
@@ -674,7 +680,13 @@ function redefinirSenha(){
 }
 
 function loginAdmin(){
-  usuario = { id: 1, nome: "Admin", tipo: "admin" }
+  usuario = {
+    id: 1,
+    nome: "Admin",
+    tipo: "admin",
+    foto: "https://placekitten.com/200/200",
+    bio: "Administrador do PetSocial"
+  }
   
   isAdmin = true
   iniciar()
@@ -704,9 +716,9 @@ function iniciar(){
   document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
 
   document.getElementById("perfilNome").innerText = usuario.nome;
-  document.getElementById("perfilBio").innerText = usuario.bio;
-  document.getElementById("perfilFoto").src = usuario.foto;
-  document.getElementById("perfilFotoPage").src = usuario.foto;
+  document.getElementById("perfilBio").innerText = usuario.bio || "";
+  document.getElementById("perfilFoto").src = usuario.foto || "https://placekitten.com/200/200";
+  document.getElementById("perfilFotoPage").src = usuario.foto || "https://placekitten.com/200/200";
   document.getElementById("body").style.backgroundImage = "none";
   document.getElementById("body").style.backgroundColor = "#831843";
   document.getElementById("overlay").className =
@@ -780,6 +792,7 @@ function renderFeed(){
   let html = ""
 
   filtrados.forEach(p => {
+    p.likes = Array.isArray(p.likes) ? p.likes : []
     const jaCurtiu =
     usuario && p.likes.includes(usuario.id)
 
@@ -801,12 +814,12 @@ function renderFeed(){
     ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
   </button>
 
-  <button onclick="interessarAdocao(${p.id}, '${p.nome}', ${p.tutorId}, '${p.tutorNome}')">
+  <button onclick="interessarAdocao(${p.id})">
     Adotar
   </button>
 
   ${usuario && usuario.id !== p.tutorId ? `
-  <button onclick="abrirConversa(${p.tutorId}, '${p.tutorNome}')"
+  <button onclick="abrirConversa(${p.tutorId})"
     class="ml-2 rounded bg-purple-500 px-3 py-1 text-xs font-bold text-white hover:bg-purple-600">
     💬 Mensagem
   </button>` : ""}
@@ -926,29 +939,39 @@ async function abrirConversa(tutorId, tutorNome){
     return alert("Você não pode enviar mensagem para o próprio perfil.")
   }
 
-  encontrarCanal(tutorId, tutorNome)
+  const post = posts.find(item => item.tutorId === tutorId)
+  const conta = contas.find(item => item.id === tutorId)
+  const nomeContato = tutorNome || conta?.nome || post?.tutorNome || "Contato"
+
+  encontrarCanal(tutorId, nomeContato)
   await salvar()
   showPage("chatPage")
   renderChats()
 }
 
-async function interessarAdocao(petId, petNome, tutorId, tutorNome){
+async function interessarAdocao(petId){
+  const pet = posts.find(item => item.id === petId)
+  if(!pet){
+    return alert("Pet não encontrado.")
+  }
+
   if(!usuario){
     return alert("Faça login para adotar este pet.");
   }
 
-  if(usuario.id === tutorId){
+  if(usuario.id === pet.tutorId){
     return alert("Você não pode adotar seu próprio pet.");
   }
 
-  const canal = encontrarCanal(tutorId, tutorNome)
+  const canal = encontrarCanal(pet.tutorId, pet.tutorNome || "Tutor")
 
   canal.mensagens.push({
     remetente: usuario.nome,
-    texto: `Quero adotar ${petNome}!`
+    texto: `Quero adotar ${pet.nome}!`
   })
 
   await salvar()
+  showPage("chatPage")
   renderChats()
 }
 
@@ -1155,6 +1178,7 @@ async function salvarPerfilPage(){
     }
   })
 
+  atualizarContaLocal()
   await salvar()
   render()
   fecharPerfilPage()
@@ -1178,6 +1202,7 @@ async function salvarFotoPerfilPage(){
       }
     })
 
+    atualizarContaLocal()
     await salvar()
     render()
   }
@@ -1204,13 +1229,24 @@ async function salvarFotoPerfil(){
       }
     })
 
+    atualizarContaLocal()
     await salvar() // 🔥 salva no banco
     render()
   }
 
+  function atualizarContaLocal(){
+    if(!usuario || isAdmin) return
+
+    const indice = contas.findIndex(conta => conta.id === usuario.id)
+    if(indice === -1) return
+
+    contas[indice] = { ...contas[indice], ...usuario }
+    localStorage.setItem("petsocialContas", JSON.stringify(contas))
+  }
+
   reader.readAsDataURL(file)
 }
-</script>
- 
+ </script>
+ <script src="chat-widget.js"></script>
 </body>
 </html>
