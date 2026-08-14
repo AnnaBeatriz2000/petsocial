@@ -34,6 +34,10 @@
     .pet-copy h3 { margin:0 0 5px; font-size:1rem; }
     .pet-copy p { margin:0; color:#5f4c54; font-size:.82rem; line-height:1.45; }
     .tag { display:inline-block; margin-bottom:8px; color:#a21caf; font-size:.72rem; font-weight:800; }
+    .pet-status { display:inline-flex; align-items:center; gap:5px; margin:0 0 9px; padding:5px 8px; border-radius:999px; font-size:.7rem; font-weight:800; }
+    .pet-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .pet-status.available { color:#047857; background:#d1fae5; }
+    .pet-status.adopted { color:#7c3aed; background:#ede9fe; }
     .how-it-works { padding:70px 0; background:var(--blush); }
     .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
     .step { padding:22px; border-radius:17px; background:#fff; }
@@ -91,12 +95,12 @@
         <p>Cada encontro pode mudar duas vidas: a sua e a de um animal.</p>
       </div>
       <div class="pet-grid">
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80" alt="Cachorro dourado sentado"><div class="pet-copy"><span class="tag">Cão · Jovem</span><h3>Mel</h3><p>Carinhosa, brincalhona e pronta para viver novas aventuras.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=600&q=80" alt="Cachorro correndo na praia"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Thor</h3><p>Cheio de energia e fã de caminhadas ao ar livre.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80&sat=-20" alt="Cachorro sorrindo"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Joca</h3><p>Companheiro fiel que adora receber carinho.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" alt="Filhote de cachorro"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Nina</h3><p>Pequena, curiosa e pronta para aprender.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80" alt="Cachorro pequeno olhando para a câmera"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Bento</h3><p>Um amigo doce que procura um lar tranquilo.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=600&q=80" alt="Gato deitado em uma manta"><div class="pet-copy"><span class="tag">Gato · Adulto</span><h3>Luna</h3><p>Elegante, tranquila e apaixonada por colo.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80" alt="Cachorro dourado sentado"><div class="pet-copy"><span class="pet-status available">Disponível para adoção</span><span class="tag">Cão · Jovem</span><h3>Mel</h3><p>Carinhosa, brincalhona e pronta para viver novas aventuras.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=600&q=80" alt="Cachorro correndo na praia"><div class="pet-copy"><span class="pet-status available">Disponível para adoção</span><span class="tag">Cão · Adulto</span><h3>Thor</h3><p>Cheio de energia e fã de caminhadas ao ar livre.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80&sat=-20" alt="Cachorro sorrindo"><div class="pet-copy"><span class="pet-status adopted">Adotado</span><span class="tag">Cão · Adulto</span><h3>Joca</h3><p>Companheiro fiel que agora encontrou uma família.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" alt="Filhote de cachorro"><div class="pet-copy"><span class="pet-status available">Disponível para adoção</span><span class="tag">Cão · Filhote</span><h3>Nina</h3><p>Pequena, curiosa e pronta para aprender.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80" alt="Cachorro pequeno olhando para a câmera"><div class="pet-copy"><span class="pet-status available">Disponível para adoção</span><span class="tag">Cão · Filhote</span><h3>Bento</h3><p>Um amigo doce que procura um lar tranquilo.</p></div></article>
+        <article class="pet-card"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=600&q=80" alt="Gato deitado em uma manta"><div class="pet-copy"><span class="pet-status adopted">Adotado</span><span class="tag">Gato · Adulto</span><h3>Luna</h3><p>Elegante, tranquila e feliz em seu novo lar.</p></div></article>
       </div>
     </section>
 

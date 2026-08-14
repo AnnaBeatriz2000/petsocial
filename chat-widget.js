@@ -41,7 +41,14 @@
   const addStyles = () => {
     const style = document.createElement("style");
     style.textContent = `
-      .ps-ai-launcher { position:fixed; right:20px; bottom:20px; z-index:9998; width:56px; height:56px; border:0; border-radius:50%; color:#fff; background:linear-gradient(135deg,#d946ef,#ec4899); box-shadow:0 8px 24px rgba(217,70,239,.35); cursor:pointer; font-size:24px; }
+      .ps-ai-launcher { position:fixed; right:20px; bottom:16px; z-index:9998; display:grid; width:68px; height:64px; place-items:center; border:3px solid #fff; border-radius:48% 48% 44% 44%; color:#fff; background:linear-gradient(145deg,#f59e0b,#ea580c); box-shadow:0 8px 24px rgba(194,65,12,.35); cursor:pointer; font-size:38px; line-height:1; transition:transform .2s; }
+      .ps-ai-launcher::before, .ps-ai-launcher::after { position:absolute; top:-9px; width:21px; height:26px; border-radius:75% 20% 65% 25%; background:#c2410c; content:""; z-index:-1; }
+      .ps-ai-launcher::before { left:6px; transform:rotate(-22deg); }
+      .ps-ai-launcher::after { right:6px; transform:scaleX(-1) rotate(-22deg); }
+      .ps-ai-launcher:hover { transform:translateY(-4px) rotate(-3deg); }
+      .ps-ai-help-label { position:fixed; right:98px; bottom:30px; z-index:9998; margin:0; padding:8px 12px; border-radius:999px; color:#831843; background:#fff; box-shadow:0 5px 16px rgba(136,19,55,.16); font:700 13px Inter,system-ui,sans-serif; white-space:nowrap; }
+      .ps-ai-help-label::after { content:""; position:absolute; right:-6px; top:50%; width:12px; height:12px; background:#fff; transform:translateY(-50%) rotate(45deg); }
+      .ps-ai-help-label span { position:relative; z-index:1; }
       .ps-ai-widget { position:fixed; right:20px; bottom:20px; z-index:9999; display:none; flex-direction:column; width:min(380px,calc(100vw - 32px)); height:min(560px,calc(100vh - 32px)); overflow:hidden; border-radius:16px; background:#fff; box-shadow:0 12px 42px rgba(15,23,42,.25); font-family:Inter,system-ui,sans-serif; }
       .ps-ai-widget.is-open { display:flex; }
       .ps-ai-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; color:#fff; background:linear-gradient(135deg,#d946ef,#ec4899); }
@@ -56,6 +63,7 @@
       .ps-ai-form { display:flex; gap:8px; padding:12px; border-top:1px solid #e2e8f0; }
       .ps-ai-input { min-width:0; flex:1; border:1px solid #cbd5e1; border-radius:8px; padding:9px 10px; font:inherit; font-size:14px; }
       .ps-ai-send { width:40px; border-radius:8px; background:#db2777; }
+      @media (max-width:440px) { .ps-ai-help-label { right:92px; bottom:28px; font-size:12px; } }
     `;
     document.head.appendChild(style);
   };
@@ -74,16 +82,20 @@
     const launcher = document.createElement("button");
     launcher.type = "button";
     launcher.className = "ps-ai-launcher";
-    launcher.title = "Abrir assistente PetSocial";
+    launcher.title = "Abrir assistente canino do PetSocial";
     launcher.setAttribute("aria-label", launcher.title);
-    launcher.textContent = "🤖";
+    launcher.textContent = "🐶";
+
+    const helpLabel = document.createElement("p");
+    helpLabel.className = "ps-ai-help-label";
+    helpLabel.innerHTML = "<span>Precisa de ajuda?</span>";
 
     const widget = document.createElement("section");
     widget.className = "ps-ai-widget";
     widget.setAttribute("aria-label", "Assistente PetSocial");
     widget.innerHTML = `
       <div class="ps-ai-header">
-        <h2 class="ps-ai-title">🐾 Assistente PetSocial</h2>
+        <h2 class="ps-ai-title">🐶 Amigo PetSocial</h2>
         <button class="ps-ai-close" type="button" aria-label="Fechar assistente">×</button>
       </div>
       <div class="ps-ai-messages" aria-live="polite"></div>
@@ -115,11 +127,13 @@
     launcher.addEventListener("click", () => {
       widget.classList.add("is-open");
       launcher.hidden = true;
+      helpLabel.hidden = true;
       input.focus();
     });
     widget.querySelector(".ps-ai-close").addEventListener("click", () => {
       widget.classList.remove("is-open");
       launcher.hidden = false;
+      helpLabel.hidden = false;
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
@@ -129,8 +143,8 @@
       if (event.target.matches(".ps-ai-suggestion")) send(event.target.textContent);
     });
 
-    document.body.append(launcher, widget);
-    addMessage(messages, "Olá! Sou o assistente do PetSocial. Posso orientar você sobre adoção, pets e ONGs.", "assistant");
+    document.body.append(helpLabel, launcher, widget);
+    addMessage(messages, "Au au! Eu sou o Amigo PetSocial. Posso ajudar você a encontrar um pet, entender a adoção ou conhecer ONGs.", "assistant");
   };
 
   if (document.readyState === "loading") {

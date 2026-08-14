@@ -347,7 +347,7 @@ body { transition: all 0.3s ease }
 </div>
 </div>
  
-    <div id="feed" class="space-y-4"></div>
+    <div id="feed" class="grid gap-4 sm:grid-cols-2"></div>
     </div>
     <div id="chatPage" class="hidden">
       <div class="bg-white p-4 rounded-xl shadow border">
@@ -758,6 +758,7 @@ function criarPost(){
       tutorBio: usuario.bio,
       tutorFoto: usuario.foto,
       foto: e.target.result,
+      statusAdocao: "Disponível para adoção",
       likes: [],
       comentarios: []
     })
@@ -785,7 +786,7 @@ function renderFeed(){
   })
 
   if(filtrados.length === 0){
-    f.innerHTML = `<p>Nenhum pet encontrado</p>`
+    f.innerHTML = `<p class="col-span-full rounded-2xl border border-pink-100 bg-white p-6 text-center text-sm text-slate-500">Nenhum pet encontrado com estes filtros.</p>`
     return
   }
 
@@ -793,43 +794,56 @@ function renderFeed(){
 
   filtrados.forEach(p => {
     p.likes = Array.isArray(p.likes) ? p.likes : []
+    const adotado = p.statusAdocao === "Adotado"
+    const status = adotado ? "Adotado" : "Disponível para adoção"
+    const statusClasses = adotado
+      ? "bg-violet-100 text-violet-700"
+      : "bg-emerald-100 text-emerald-700"
     const jaCurtiu =
     usuario && p.likes.includes(usuario.id)
 
     html += `
-<div class="bg-white p-4 rounded mb-3">
-
-  <div class="flex items-center gap-2 mb-2">
-    <button onclick="abrirPerfilPublico(${p.tutorId})" class="flex items-center gap-2 text-left hover:opacity-80 transition-opacity">
-      <img src="${p.tutorFoto || "https://placekitten.com/200/200"}" class="w-8 h-8 rounded-full object-cover">
-      <p class="text-xs font-bold">${p.tutorNome}</p>
-    </button>
+<article class="overflow-hidden rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50 to-rose-100 shadow-sm transition-shadow hover:shadow-md">
+  <div class="relative">
+    <img src="${p.foto}" alt="${p.nome}" class="h-52 w-full object-cover">
+    <span class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClasses}">${status}</span>
   </div>
+  <div class="p-4">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wide text-pink-700">${p.idade || "Pet"} · ${p.porte || "Porte não informado"}</p>
+        <h3 class="text-lg font-bold text-slate-800">${p.nome}</h3>
+      </div>
+      <button onclick="curtir(${p.id})" class="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600 shadow-sm transition hover:bg-pink-50">
+        ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
+      </button>
+    </div>
 
-  <img src="${p.foto}" class="w-full h-56 object-cover rounded mb-2">
+    <p class="mb-4 text-sm leading-relaxed text-slate-600">${p.desc}</p>
 
-  <p class="text-xs">${p.desc}</p>
+    <button onclick="abrirPerfilPublico(${p.tutorId})" class="mb-4 flex items-center gap-2 text-left transition-opacity hover:opacity-80">
+      <img src="${p.tutorFoto || "https://placekitten.com/200/200"}" alt="" class="h-8 w-8 rounded-full object-cover">
+      <span class="text-xs font-bold text-slate-700">${p.tutorNome || "Tutor PetSocial"}</span>
+    </button>
 
-  <button onclick="curtir(${p.id})">
-    ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
-  </button>
+    <div class="flex flex-wrap gap-2">
+      ${adotado ? `<span class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white">Este pet já foi adotado</span>` : `
+      <button onclick="interessarAdocao(${p.id})" class="rounded-lg bg-pink-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-pink-600">
+        Quero adotar
+      </button>`}
 
-  <button onclick="interessarAdocao(${p.id})">
-    Adotar
-  </button>
+      ${usuario && usuario.id !== p.tutorId ? `
+      <button onclick="abrirConversa(${p.tutorId})" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-pink-700 shadow-sm transition hover:bg-pink-50">
+        💬 Mensagem
+      </button>` : ""}
 
-  ${usuario && usuario.id !== p.tutorId ? `
-  <button onclick="abrirConversa(${p.tutorId})"
-    class="ml-2 rounded bg-purple-500 px-3 py-1 text-xs font-bold text-white hover:bg-purple-600">
-    💬 Mensagem
-  </button>` : ""}
-
-  ${isAdmin ? `
-  <button onclick="excluirPost(${p.id})"
-    class="ml-2 rounded bg-red-500 px-3 py-1 text-xs font-bold text-white hover:bg-red-600">
-    🗑️ Excluir post
-  </button>` : ""}
-</div>
+      ${isAdmin ? `
+      <button onclick="excluirPost(${p.id})" class="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white hover:bg-red-600">
+        🗑️ Excluir
+      </button>` : ""}
+    </div>
+  </div>
+</article>
 `
 
   })
