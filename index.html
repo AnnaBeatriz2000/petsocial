@@ -49,6 +49,24 @@ body { transition: all 0.3s ease }
 .admin {
   background: linear-gradient(135deg, #fff1f2, #ffe4e6)
 }
+
+.quem-somos-bg {
+  background-image:
+    linear-gradient(rgba(244, 114, 182, 0.08), rgba(190, 24, 93, 0.12)),
+    url('dog-paw-print-seamless-pattern-on-white-background-2B16C3P1.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.intro-bg {
+  background-image:
+    linear-gradient(rgba(244, 114, 182, 0.22), rgba(190, 24, 93, 0.3)),
+    url('https://images.unsplash.com/photo-1680225580508-280697b1ffb1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGVzc29hcyUyMGUlMjBhbml0YWlzfGVufDB8fDB8fHww');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
  
 .input { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
 .select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: white; }
@@ -101,6 +119,11 @@ body { transition: all 0.3s ease }
       🐾 Feed
     </button>
 
+<button onclick="abrirPainelTutor()"
+        class="block w-full text-left hover:text-pink-500">
+    📋 Meus Pets
+</button>
+
     <button onclick="abrirChat()" class="block w-full text-left hover:text-pink-500">
       💬 Mensagens
     </button>
@@ -118,6 +141,30 @@ body { transition: all 0.3s ease }
   </div>
 </div>
 
+<div id="introPage"
+     class="hidden intro-bg fixed inset-0 z-30 flex items-center justify-center text-center px-6">
+
+  <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl p-8 max-w-xl w-full">
+    <div class="text-5xl mb-2">🐾</div>
+    <h1 class="text-4xl md:text-5xl font-extrabold text-pink-500 mb-3">PetSocial</h1>
+    <p class="text-base md:text-lg text-slate-600 mb-8">
+      Escolha como deseja continuar e faça parte da comunidade que conecta pets, tutores e adotantes.
+    </p>
+
+    <div class="flex flex-col sm:flex-row justify-center gap-3">
+      <button onclick="abrirLogin('entrar')"
+        class="rounded-[22px] bg-pink-500 px-8 py-3 text-white text-lg shadow-md transition-all hover:scale-105 hover:bg-pink-600">
+        Entrar
+      </button>
+
+      <button onclick="abrirLogin('criar')"
+        class="rounded-[22px] bg-slate-800 px-8 py-3 text-white text-lg shadow-md transition-all hover:scale-105 hover:bg-slate-900">
+        Criar conta
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="max-w-6xl mx-auto p-6 grid grid-cols-12 gap-6">
  
 <div class="col-span-3 space-y-4">
@@ -128,9 +175,14 @@ body { transition: all 0.3s ease }
 </h1>
  
   <div id="infoBox" class="hidden bg-white p-3 rounded-xl shadow-sm border">
-    <p id="info" class="text-sm font-semibold text-slate-700">Aguardando login...</p>
-    <button onclick="logout()" id="btnLogout" class="hidden text-xs text-red-500 font-bold mt-2 hover:underline block">Sair</button>
-  </div>
+  <p id="info" class="text-sm font-semibold text-slate-700">
+    Aguardando login...
+  </p>
+
+  <p class="text-xs text-pink-500 font-bold mt-1">
+    Adote, cuide e ame 🐾
+  </p>
+</div>
  <div id="perfilBox" class="hidden bg-white p-4 rounded-xl shadow border">
   <div class="flex items-center gap-3">
     <img id="perfilFoto" src="https://placekitten.com/200/200"
@@ -198,57 +250,186 @@ body { transition: all 0.3s ease }
   
  <!-- oi -->
 <!-- HOME -->
-<div id="homePage"
-     class="fixed inset-0 flex flex-col items-center justify-center text-center px-6">
+<div id="homePage" class="fixed inset-0 overflow-y-auto bg-pink-50">
 
-  <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl p-8 max-w-xl w-full">
-
-    <div class="text-5xl mb-1">
-      🐾
-    </div>
-
-    <h1 class="text-4xl md:text-5xl font-extrabold text-pink-500 mb-3">
-      PetSocial
+  <header class="w-full bg-gradient-to-b from-pink-200 to-pink-50 px-8 py-5 flex items-center justify-between">
+    <h1 class="text-2xl font-bold">
+      Pet<span class="text-pink-500">Social</span>
     </h1>
 
-    <p class="text-base md:text-lg text-slate-600 mb-8">
-      PeTsocial é a plataforma que simplifica a causa animal. Nosso objetivo é facilitar a adoção de animais, conectando em um só lugar as ONGs e protetores independentes às pessoas que desejam adotar ou doar. Unimos tecnologia e compaixão para dar a cada animal de rua a chance de ter um lar. 🐶🐱❤️
-    </p>
-
-    <a href="#loginPage"
-       onclick="abrirLogin()"
-       class="inline-block rounded-[22px] bg-pink-500 px-8 py-3 text-white text-lg shadow-md transition-all hover:scale-105 hover:bg-pink-600">
+    <button onclick="abrirIntro()"
+      class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-full font-semibold transition">
       Entrar
-    </a>
+    </button>
+  </header>
+
+   <div class="mx-auto max-w-6xl px-6 py-16">
+
+    <section class="relative rounded-3xl overflow-hidden shadow-xl h-[700px]">
+
+    <img
+        src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1600&auto=format&fit=crop"
+        alt="Pets para adoção"
+        class="absolute inset-0 w-full h-full object-cover">
+
+    <div class="absolute inset-0 bg-black/20"></div>
+
+    <div class="absolute inset-0 flex items-end justify-center px-6 pb-0">
+
+        <div class="bg-white/60 backdrop-blur-md rounded-3xl shadow-2xl p-10 max-w-xl text-center">
+
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-4">
+                Adoção, cuidado e amor pelos animais em um só lugar
+            </h2>
+
+            <p class="text-base text-slate-600 leading-relaxed mb-4">
+                A forma mais simples de adotar, doar e apoiar a causa animal.
+                Conectamos ONGs, protetores independentes e pessoas que querem ajudar.
+            </p>
+
+            <p class="text-2xl font-bold text-slate-700 mb-6">
+                Tudo pronto para fazer a diferença?
+            </p>
+
+            <button
+                onclick="abrirIntro()"
+                class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-10 py-4 rounded-xl shadow-lg transition">
+                Cadastre-se gratuitamente e comece agora
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+  <h3 class="text-2xl font-bold mt-32 mb-6 text-slate-800">
+  Conheça alguns de nossos pets
+  </h3>
+
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <div class="bg-pink-100 rounded-2xl overflow-hidden shadow">
+      <img
+        src="https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=800&auto=format&fit=crop"
+        alt="Mel"
+        class="w-full h-56 object-cover">
+
+      <div class="p-4">
+        <h4 class="font-bold text-lg">Mel</h4>
+        <p class="text-sm text-slate-600 mt-2">
+          Dócil e brincalhona, adora praias e caminhadas.
+        </p>
+      </div>
+    </div>
+
+    <div class="bg-pink-100 rounded-2xl overflow-hidden shadow">
+      <img
+        src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?q=80&w=800&auto=format&fit=crop"
+        alt="Simba"
+        class="w-full h-56 object-cover">
+
+      <div class="p-4">
+        <h4 class="font-bold text-lg">Simba</h4>
+        <p class="text-sm text-slate-600 mt-2">
+          Muito sociável e cheio de energia.
+        </p>
+      </div>
+    </div>
+
+    <div class="bg-pink-100 rounded-2xl overflow-hidden shadow">
+      <img
+        src="https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?q=80&w=800&auto=format&fit=crop"
+        alt="Duque"
+        class="w-full h-56 object-cover">
+
+      <div class="p-4">
+        <h4 class="font-bold text-lg">Duque</h4>
+        <p class="text-sm text-slate-600 mt-2">
+          Inteligente, ágil e ideal para famílias ativas.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+    <section class="mt-12 mb-12">
+      <h3 class="text-2xl font-bold mb-6 text-slate-800">
+        Perguntas frequentes
+      </h3>
+
+      <div class="space-y-3">
+
+        <details class="bg-white rounded-xl p-4 border border-pink-100">
+          <summary class="font-semibold cursor-pointer">
+            O que é a PetSocial?
+          </summary>
+          <p class="mt-3 text-slate-600">
+            Plataforma que conecta ONGs, protetores independentes e adotantes.
+          </p>
+        </details>
+
+        <details class="bg-white rounded-xl p-4 border border-pink-100">
+          <summary class="font-semibold cursor-pointer">
+            Preciso pagar para usar?
+          </summary>
+          <p class="mt-3 text-slate-600">
+            Não. O cadastro e utilização são gratuitos.
+          </p>
+        </details>
+
+        <details class="bg-white rounded-xl p-4 border border-pink-100">
+          <summary class="font-semibold cursor-pointer">
+            Como posso adotar?
+          </summary>
+          <p class="mt-3 text-slate-600">
+            Crie uma conta gratuita e entre em contato com os responsáveis pelos pets.
+          </p>
+        </details>
+
+      </div>
+    </section>
 
   </div>
 
 </div>
 
 <!-- aqui -->
-  <div id="loginPage" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-100 bg-opacity-90 p-6">
+  <div id="loginPage" class="hidden fixed inset-0 z-40 intro-bg flex items-center justify-center p-6">
     <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full">
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h3 class="font-bold text-slate-700 text-xl">Login</h3>
+          <h3 id="loginCabecalho" class="font-bold text-slate-700 text-xl">Login</h3>
           <p class="text-xs text-slate-500">Acesse sua conta e comece a usar o PetSocial.</p>
         </div>
         <button onclick="voltarHome()" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
 
-      <p class="font-bold text-slate-700 mb-3 text-sm">Selecione seu modo de acesso</p>
-      <input id="nomeUser" placeholder="Seu nome" class="input mb-2">
-      <input id="emailUser" type="email" placeholder="Seu e-mail (opcional)" class="input mb-2">
-      <input id="senhaUser" type="password" placeholder="Sua senha" class="input mb-2">
-      <select id="userTipo" class="select mb-3">
-        <option value="adotante">Quero Adotar um Pet 🏠</option>
-        <option value="tutor">Sou Tutor / Cadastrar Pet 📢</option>
-      </select>
+      <div id="loginForm" class="space-y-3">
+        <p id="loginTitulo" class="font-bold text-slate-700 text-sm">Entre no PetSocial</p>
+        <input id="nomeUser" placeholder="Seu nome" class="input">
+        <input id="senhaUser" type="password" placeholder="Sua senha" class="input">
+        <button onclick="login()" class="bg-pink-500 hover:bg-pink-600 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
+          Entrar
+        </button>
+      </div>
+
+      <div id="criarContaForm" class="hidden space-y-3">
+        <p id="criarTitulo" class="font-bold text-slate-700 text-sm">Crie sua conta no PetSocial</p>
+        <input id="nomeUserCriar" placeholder="Seu nome" class="input">
+        <input id="emailUserCriar" type="email" placeholder="Seu e-mail" class="input">
+        <input id="senhaUserCriar" type="password" placeholder="Sua senha" class="input">
+        <select id="userTipo" class="select">
+          <option value="adotante">Quero Adotar um Pet 🏠</option>
+          <option value="tutor">Sou Tutor / Quero Doar Pet 📢</option>
+        </select>
+        <button onclick="criarConta()" class="bg-slate-700 hover:bg-slate-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
+          Criar conta
+        </button>
+      </div>
       
-      <button onclick="login()" class="bg-pink-500 hover:bg-pink-600 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm mb-2">
-        Entrar / Criar conta
-      </button>
-      <button onclick="loginAdmin()" class="bg-black hover:bg-zinc-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-xs">
+      <button onclick="loginAdmin()" class="bg-black hover:bg-zinc-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-xs mt-3">
         Modo Admin Geral
       </button>
       <button onclick="abrirRecuperacao()" class="text-pink-600 hover:text-pink-700 text-xs font-semibold w-full mt-3">
@@ -295,6 +476,13 @@ body { transition: all 0.3s ease }
           <div>
             <label class="text-xs font-bold text-slate-500 uppercase">Nome</label>
             <input id="perfilNomePage" class="input mt-1" placeholder="Seu nome">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500 uppercase">Tipo de perfil</label>
+            <select id="perfilTipoPage" class="select mt-1">
+              <option value="adotante">Quero Adotar um Pet 🏠</option>
+              <option value="tutor">Sou Tutor / Quero Doar Pet 📢</option>
+            </select>
           </div>
           <div>
             <label class="text-xs font-bold text-slate-500 uppercase">Biografia</label>
@@ -361,15 +549,40 @@ body { transition: all 0.3s ease }
   </div>
  
 </div>
- 
-<div class="col-span-3">
-<div id="navBox" class="bg-white p-4 rounded-xl shadow border sticky top-6">
-<h3 class="font-bold text-slate-700 text-sm mb-3">Navegação</h3>
-<p class="text-xs text-slate-500">Use a opção do menu para mostrar a página de Feed ou de Chat.</p>
 </div>
+
+<div id="painelTutorPage" class="hidden">
+    <div class="bg-white rounded-3xl shadow-xl p-6 border border-pink-200">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-pink-500">
+                🐾 Meus Pets
+            </h2>
+
+            <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full text-sm">
+                Pets para adoção
+            </span>
+        </div>
+
+        <div id="painelTutorLista"
+             class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+    </div>
 </div>
- 
-</div>
+
+
+<footer class="mt-10 pb-8">
+  <div class="mx-auto max-w-4xl rounded-full bg-white/90 shadow-lg border border-pink-100 px-3 py-2">
+    <div class="flex items-center justify-center gap-2 flex-wrap">
+      <a href="#" class="px-3 py-1 text-xs font-semibold text-slate-700 transition hover:text-pink-500">About us</a>
+      <span class="h-4 w-px bg-pink-200"></span>
+      <a href="#" class="px-3 py-1 text-xs font-semibold text-slate-700 transition hover:text-pink-500">Report problem</a>
+      <span class="h-4 w-px bg-pink-200"></span>
+      <a href="#" class="px-3 py-1 text-xs font-semibold text-slate-700 transition hover:text-pink-500">Contact us</a>
+    </div>
+  </div>
+</footer>
  
 <script>
 
@@ -395,9 +608,36 @@ let syncAtivo = false
 
 let storyAtual = 0
 let storyTimer = null
-function abrirLogin() {
+function abrirIntro() {
   document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("introPage").classList.remove("hidden");
+  document.getElementById("loginPage").classList.add("hidden");
+}
+
+function abrirLogin(modo = 'entrar') {
+  document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("introPage").classList.add("hidden");
   document.getElementById("loginPage").classList.remove("hidden");
+
+  const loginForm = document.getElementById("loginForm")
+  const criarContaForm = document.getElementById("criarContaForm")
+  const loginTitulo = document.getElementById("loginTitulo")
+  const criarTitulo = document.getElementById("criarTitulo")
+  const loginCabecalho = document.getElementById("loginCabecalho")
+
+  if(modo === 'criar'){
+    loginForm.classList.add("hidden")
+    criarContaForm.classList.remove("hidden")
+    loginTitulo.innerText = "Entre no PetSocial"
+    criarTitulo.innerText = "Crie sua conta no PetSocial"
+    loginCabecalho.innerText = "Criar conta"
+  } else {
+    loginForm.classList.remove("hidden")
+    criarContaForm.classList.add("hidden")
+    loginTitulo.innerText = "Entre no PetSocial"
+    criarTitulo.innerText = "Crie sua conta no PetSocial"
+    loginCabecalho.innerText = "Login"
+  }
 }
 
 function abrirStory(index){
@@ -487,7 +727,6 @@ function setFiltroPorte(valor){
   renderFeed();
 }
 
-
 async function salvar(){
   try {
     await fetch(URL, {
@@ -502,10 +741,11 @@ async function salvar(){
 
 function voltarHome() {
   document.getElementById("homePage").classList.remove("hidden");
+  document.getElementById("introPage").classList.add("hidden");
   document.getElementById("loginPage").classList.add("hidden");
   document.getElementById("app").classList.add("hidden");
   document.getElementById("app").style.display = "none";
-  document.getElementById("btnLogout").classList.add("hidden");
+  
   document.getElementById("infoBox").classList.add("hidden");
   document.getElementById("info").innerText = "Aguardando login...";
   document.getElementById("adminPanel").classList.add("hidden");
@@ -518,6 +758,10 @@ function voltarHome() {
 
 //stories
 function criarStory(){
+
+  if(!usuario || usuario.tipo !== "tutor"){
+    return alert("A opção de publicar está disponível apenas para quem é tutor ou quer doar pet.")
+  }
 
   const file = img.files[0]
 
@@ -601,35 +845,51 @@ function proximoStory(){
 // ==========================
 function login(){
   const nome = document.getElementById("nomeUser").value.trim()
-  const email = document.getElementById("emailUser").value.trim().toLowerCase()
   const senha = document.getElementById("senhaUser").value
+
+  if(!nome) return alert("Informe seu nome")
+  if(!senha) return alert("Informe uma senha")
+
+  const contaEncontrada = contas.find(conta =>
+    conta.nome.toLowerCase() === nome.toLowerCase()
+  )
+
+  if(!contaEncontrada) return alert("Conta não encontrada. Use a opção Criar conta.")
+  if(contaEncontrada.senha !== senha) return alert("Senha incorreta")
+
+  usuario = { ...contaEncontrada }
+  iniciar()
+}
+
+function criarConta(){
+  const nome = document.getElementById("nomeUserCriar").value.trim()
+  const email = document.getElementById("emailUserCriar").value.trim().toLowerCase()
+  const senha = document.getElementById("senhaUserCriar").value
   const tipo = document.getElementById("userTipo").value
+
   if(!nome) return alert("Informe seu nome")
   if(!senha) return alert("Informe uma senha")
   if(email && !/^\S+@\S+\.\S+$/.test(email)) return alert("Informe um e-mail válido")
 
-  const contaEncontrada = contas.find(conta =>
-    (email && conta.email === email) || (!email && conta.nome.toLowerCase() === nome.toLowerCase())
+  const contaExistente = contas.find(conta =>
+    (email && conta.email === email) || conta.nome.toLowerCase() === nome.toLowerCase()
   )
 
-  if(contaEncontrada){
-    if(contaEncontrada.senha !== senha) return alert("Senha incorreta")
-    usuario = { ...contaEncontrada }
-  } else {
-    const novaConta = {
-      id: Date.now(),
-      nome,
-      email,
-      senha,
-      tipo,
-      foto: "https://placekitten.com/200/200",
-      bio: tipo === "tutor" ? "Tutor de pets 🐶" : "Buscando um pet ❤️"
-    }
-    contas.push(novaConta)
-    localStorage.setItem("petsocialContas", JSON.stringify(contas))
-    usuario = { ...novaConta }
+  if(contaExistente) return alert("Já existe uma conta com esses dados. Use a opção Entrar.")
+
+  const novaConta = {
+    id: Date.now(),
+    nome,
+    email: email || "",
+    senha,
+    tipo,
+    foto: "https://placekitten.com/200/200",
+    bio: tipo === "tutor" ? "Tutor de pets 🐶" : "Buscando um pet ❤️"
   }
 
+  contas.push(novaConta)
+  localStorage.setItem("petsocialContas", JSON.stringify(contas))
+  usuario = { ...novaConta }
   iniciar()
 }
 
@@ -689,16 +949,19 @@ function fecharStory(){
     .classList.add("hidden")
 }
 
-
 function iniciar(){
 
-  document.body.style.backgroundImage = "none";
-  document.body.style.backgroundColor = "#831843";
+  document.body.style.backgroundImage = "linear-gradient(rgba(244, 114, 182, 0.20), rgba(190, 24, 93, 0.28)), url('https://images.unsplash.com/photo-1680225580508-280697b1ffb1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGVzc29hcyUyMGUlMjBhbml0YWlzfGVufDB8fDB8fHww')";
+  document.body.style.backgroundSize = "cover";
+  document.body.style.backgroundPosition = "center";
+  document.body.style.backgroundRepeat = "no-repeat";
+  document.body.style.backgroundAttachment = "fixed";
+  document.body.style.backgroundColor = "#fbcfe8";
 
   document.getElementById("homePage").classList.add("hidden");
   document.getElementById("loginPage").classList.add("hidden");
   document.getElementById("app").style.display = "block";
-  document.getElementById("btnLogout").classList.remove("hidden");
+
   document.getElementById("infoBox").classList.remove("hidden");
   document.getElementById("info").innerText = isAdmin ? "Modo administrador ativo" : `Bem-vindo(a), ${usuario.nome}!`;
   document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
@@ -707,10 +970,19 @@ function iniciar(){
   document.getElementById("perfilBio").innerText = usuario.bio;
   document.getElementById("perfilFoto").src = usuario.foto;
   document.getElementById("perfilFotoPage").src = usuario.foto;
-  document.getElementById("body").style.backgroundImage = "none";
-  document.getElementById("body").style.backgroundColor = "#831843";
+  document.getElementById("body").style.backgroundImage = "linear-gradient(rgba(244, 114, 182, 0.20), rgba(190, 24, 93, 0.28)), url('https://images.unsplash.com/photo-1680225580508-280697b1ffb1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGVzc29hcyUyMGUlMjBhbml0YWlzfGVufDB8fDB8fHww')";
+  document.getElementById("body").style.backgroundSize = "cover";
+  document.getElementById("body").style.backgroundPosition = "center";
+  document.getElementById("body").style.backgroundRepeat = "no-repeat";
+  document.getElementById("body").style.backgroundAttachment = "fixed";
+  document.getElementById("body").style.backgroundColor = "#fbcfe8";
   document.getElementById("overlay").className =
 "fixed inset-0 bg-pink-200/20 -z-10 pointer-events-none";
+
+  const cadastroPetBox = document.getElementById("cadastroPetBox")
+  const podePublicar = usuario && usuario.tipo === "tutor"
+  cadastroPetBox.classList.toggle("hidden", !podePublicar)
+
   showPage('feedPage');
   carregar();
   renderStories();
@@ -722,6 +994,10 @@ function logout(){ location.reload() }
 // POST
 // ==========================
 function criarPost(){
+  if(!usuario || usuario.tipo !== "tutor"){
+    return alert("A opção de publicar está disponível apenas para quem é tutor ou quer doar pet.")
+  }
+
   const nomePet = nome.value.trim()
   const descPet = desc.value.trim()
   const idade = idadePet.value
@@ -740,6 +1016,7 @@ function criarPost(){
       id: Date.now(),
       nome: nomePet,
       desc: descPet,
+      adotado: false,
       idade, porte,
       tutorId: usuario.id,
       tutorNome: usuario.nome,
@@ -794,16 +1071,26 @@ function renderFeed(){
   </div>
 
   <img src="${p.foto}" class="w-full h-56 object-cover rounded mb-2">
-
+${p.adotado ? `
+<div class="bg-green-500 text-white text-center py-2 rounded mb-2 font-bold">
+    ✅ PET ADOTADO
+</div>
+` : ''}
   <p class="text-xs">${p.desc}</p>
 
   <button onclick="curtir(${p.id})">
     ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
   </button>
 
-  <button onclick="interessarAdocao(${p.id}, '${p.nome}', ${p.tutorId}, '${p.tutorNome}')">
+  ${!p.adotado ? `
+<button onclick="interessarAdocao(${p.id}, '${p.nome}', ${p.tutorId}, '${p.tutorNome}')">
     Adotar
-  </button>
+</button>
+` : `
+<span class="text-green-600 font-bold">
+    ✅ Já adotado
+</span>
+`}
 
   ${usuario && usuario.id !== p.tutorId ? `
   <button onclick="abrirConversa(${p.tutorId}, '${p.tutorNome}')"
@@ -875,6 +1162,21 @@ async function excluirPost(id){
   posts = posts.filter(p => p.id !== id)
   await salvar()
   render()
+}
+
+async function marcarAdotado(id) {
+
+    const pet = posts.find(p => p.id === id);
+
+    if (!pet) return;
+
+    pet.adotado = !pet.adotado;
+
+    await salvar();
+
+    render();
+
+    abrirPainelTutor();
 }
 
 // ==========================
@@ -951,7 +1253,6 @@ async function interessarAdocao(petId, petNome, tutorId, tutorNome){
   await salvar()
   renderChats()
 }
-
 
 // ==========================
 // RENDER CHAT
@@ -1043,6 +1344,75 @@ async function resetar(){
   }
 }
 
+function abrirPainelTutor() {
+
+    if (!usuario || usuario.tipo !== "tutor") {
+        return alert("Apenas tutores possuem este painel.");
+    }
+
+    showPage("painelTutorPage");
+
+    const lista = document.getElementById("painelTutorLista");
+
+    const meusPets = posts.filter(
+        p => p.tutorId === usuario.id
+    );
+
+    if(meusPets.length === 0){
+        lista.innerHTML = `
+            <div class="col-span-full text-center text-slate-500">
+                Nenhum pet cadastrado.
+            </div>
+        `;
+        return;
+    }
+
+    lista.innerHTML = meusPets.map(p => `
+    <div class="bg-white rounded-2xl overflow-hidden shadow-lg border border-pink-100">
+
+        <img
+            src="${p.foto}"
+            alt="${p.nome}"
+            class="w-full h-56 object-cover"
+        >
+
+        <div class="p-4">
+
+            <h3 class="font-bold text-lg text-slate-800">
+                ${p.nome}
+            </h3>
+
+            <p class="text-sm text-slate-600 mt-2">
+                ${p.desc}
+            </p>
+
+            <div class="mt-3 flex gap-2 flex-wrap">
+
+            <div class="mt-4">
+    <button
+        onclick="marcarAdotado(${p.id})"
+        class="${p.adotado ? 'bg-green-600' : 'bg-pink-500'} text-white px-3 py-2 rounded-lg text-sm font-bold">
+
+        ${p.adotado ? '✅ Adotado' : '🏠 Marcar como Adotado'}
+
+    </button>
+</div>
+                <span class="bg-pink-100 text-pink-700 px-2 py-1 rounded-full text-xs">
+                    ${p.idade}
+                </span>
+
+                <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">
+                    ${p.porte}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+`).join("");
+
+  }
+
 // ==========================
 function render(){
   renderFeed()
@@ -1059,7 +1429,11 @@ function toggleSidebar(){
 }
 
 function showPage(pageId){
-  const pages = ["feedPage", "chatPage"]
+  const pages = [
+    "feedPage",
+    "chatPage",
+    "painelTutorPage"
+]
   pages.forEach(id => {
     const page = document.getElementById(id)
     const isSelected = id === pageId
@@ -1075,7 +1449,6 @@ function showPage(pageId){
 
   const isChat = pageId === "chatPage"
   document.getElementById("infoBox").classList.toggle("hidden", isChat)
-  document.getElementById("navBox").classList.toggle("hidden", isChat)
   document.getElementById("filtroBox").classList.toggle("hidden", isChat)
 }
 
@@ -1104,6 +1477,7 @@ function togglePerfil(){
   if(isHidden){
     document.getElementById("perfilNomePage").value = usuario?.nome || ""
     document.getElementById("perfilBioPage").value = usuario?.bio || ""
+    document.getElementById("perfilTipoPage").value = usuario?.tipo || "adotante"
     document.getElementById("perfilFotoPage").src = usuario?.foto || "https://placekitten.com/200/200"
   }
 
@@ -1121,6 +1495,7 @@ function togglePerfil(){
 function abrirPerfilPage(){
   document.getElementById("perfilNomePage").value = usuario?.nome || ""
   document.getElementById("perfilBioPage").value = usuario?.bio || ""
+  document.getElementById("perfilTipoPage").value = usuario?.tipo || "adotante"
   document.getElementById("perfilFotoPage").src = usuario?.foto || "https://placekitten.com/200/200"
   const perfilPage = document.getElementById("perfilPage")
   perfilPage.classList.remove("hidden")
@@ -1137,16 +1512,31 @@ function fecharPerfilPage(){
 async function salvarPerfilPage(){
   const nome = document.getElementById("perfilNomePage").value.trim()
   const bio = document.getElementById("perfilBioPage").value.trim()
+  const tipo = document.getElementById("perfilTipoPage").value
 
   if(!nome) return alert("Informe seu nome")
 
   usuario.nome = nome
-  usuario.bio = bio || usuario.bio
+  usuario.tipo = tipo
+  usuario.bio = bio || (tipo === "tutor" ? "Tutor de pets 🐶" : "Buscando um pet ❤️")
+
+  const contaIndex = contas.findIndex(conta => conta.id === usuario.id)
+  if(contaIndex >= 0){
+    contas[contaIndex].nome = usuario.nome
+    contas[contaIndex].tipo = usuario.tipo
+    contas[contaIndex].bio = usuario.bio
+    localStorage.setItem("petsocialContas", JSON.stringify(contas))
+  }
+
   document.getElementById("perfilNome").innerText = usuario.nome
   document.getElementById("perfilBio").innerText = usuario.bio
   document.getElementById("perfilNomePage").value = usuario.nome
   document.getElementById("perfilBioPage").value = usuario.bio
+  document.getElementById("perfilTipoPage").value = usuario.tipo
   document.getElementById("info").innerText = `Bem-vindo(a), ${usuario.nome}!`
+
+  const cadastroPetBox = document.getElementById("cadastroPetBox")
+  cadastroPetBox.classList.toggle("hidden", usuario.tipo !== "tutor")
 
   posts.forEach(p => {
     if(p.tutorId === usuario.id){
@@ -1183,7 +1573,6 @@ async function salvarFotoPerfilPage(){
   }
   reader.readAsDataURL(file)
 }
-
 
 async function salvarFotoPerfil(){
   const input = document.getElementById("fotoPerfilInput")
