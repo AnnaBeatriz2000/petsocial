@@ -6,9 +6,237 @@
 <title>PetSocial 🐾</title>
  
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
  
 <style>
 body { transition: all 0.3s ease }
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.82), transparent 25%),
+    radial-gradient(circle at 88% 82%, rgba(255, 226, 239, 0.9), transparent 27%),
+    linear-gradient(135deg, #fff4f8 0%, #fae7f2 48%, #f3eaff 100%);
+}
+
+#loginPage.hidden {
+  display: none !important;
+}
+
+#loginForm.hidden,
+#criarContaForm.hidden {
+  display: none !important;
+}
+
+.auth-shell {
+  width: min(100%, 960px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 28px 80px rgba(139, 73, 113, 0.2);
+}
+
+.auth-art {
+  position: relative;
+  min-height: 610px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(155deg, #ed8fb6 0%, #d979b4 48%, #9d7bd4 100%);
+}
+
+.auth-art::before,
+.auth-art::after {
+  position: absolute;
+  content: "";
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+}
+
+.auth-art::before {
+  width: 360px;
+  height: 360px;
+  right: -150px;
+  top: -110px;
+}
+
+.auth-art::after {
+  width: 280px;
+  height: 280px;
+  left: -120px;
+  bottom: -100px;
+}
+
+.auth-art-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 610px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+}
+
+.auth-brand-mark {
+  display: inline-flex;
+  width: 54px;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 28px;
+}
+
+.auth-brand-name {
+  margin: 15px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.auth-art-title {
+  max-width: 360px;
+  font-size: clamp(2rem, 3.4vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.auth-pet-bubbles {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.auth-pet-bubble {
+  display: flex;
+  width: 76px;
+  height: 76px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 35px;
+  transform: rotate(-5deg);
+}
+
+.auth-pet-bubble:nth-child(2) { transform: translateY(9px) rotate(5deg); }
+.auth-pet-bubble:nth-child(3) { transform: rotate(-3deg); }
+
+.auth-art-copy {
+  max-width: 340px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.65;
+}
+
+.auth-panel {
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.auth-kicker {
+  color: #c45d91;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-heading {
+  margin: 8px 0 5px;
+  color: #49364a;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.auth-description {
+  color: #8d7b8c;
+  font-size: 0.93rem;
+}
+
+.auth-label {
+  color: #5b4859;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.auth-input,
+.auth-select {
+  min-height: 48px;
+  border: 1px solid #eedce8;
+  border-radius: 13px;
+  background-color: #fffafd;
+  color: #49364a;
+}
+
+.auth-input:focus,
+.auth-select:focus {
+  border-color: #d987b1;
+  background-color: #fff;
+  box-shadow: 0 0 0 0.22rem rgba(217, 135, 177, 0.18);
+}
+
+.auth-primary {
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(100deg, #df78a8, #aa7bd1);
+  color: #fff;
+  font-weight: 750;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-primary:hover,
+.auth-primary:focus-visible {
+  background: linear-gradient(100deg, #d76b9e, #9b6fc8);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(180, 103, 158, 0.25);
+  transform: translateY(-1px);
+}
+
+.auth-admin {
+  border: 1px solid #eadce8;
+  border-radius: 12px;
+  color: #766477;
+  font-size: 0.8rem;
+}
+
+.auth-admin:hover {
+  border-color: #d7b6cd;
+  background: #fff7fb;
+  color: #634760;
+}
+
+.auth-link {
+  color: #b65b8d;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-link:hover { color: #8d4775; text-decoration: underline; }
+
+.auth-switch {
+  border-top: 1px solid #f3e9f0;
+  color: #827181;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-overlay { padding: 10px; }
+  .auth-shell { border-radius: 22px; }
+  .auth-panel { padding: 28px 22px; }
+}
  
 .story { 
   width: 70px; height: 70px; border-radius: 999px;
@@ -72,6 +300,146 @@ body { transition: all 0.3s ease }
 .select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: white; }
 .btn-filtro { background: white; color: #64748b; padding: 4px 10px; border: 1px solid #e2e8f0; border-radius: 20px; font-size: 11px; font-weight: 600; transition: all 0.2s; }
 .btn-filtro.ativo { background: #ec4899; color: white; border-color: #ec4899; }
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pet-card {
+  overflow: hidden;
+  border: 1px solid #f9a8d4;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.98);
+  box-shadow: 0 10px 28px rgba(190,24,93,0.08);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.pet-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(190,24,93,0.14);
+}
+.pet-card-image {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  background: #fdf2f8;
+}
+.pet-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pet-status {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,.94);
+  color: #be185d;
+  box-shadow: 0 4px 14px rgba(190,24,93,.12);
+  font-size: 11px;
+  font-weight: 800;
+}
+.pet-status.adopted {
+  background: #dcfce7;
+  color: #15803d;
+}
+.pet-status.processing {
+  background: #fef3c7;
+  color: #a16207;
+}
+.pet-chip {
+  border-radius: 999px;
+  background: #fff1f7;
+  color: #9d174d;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pet-action {
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  transition: all .2s ease;
+}
+.pet-action-primary {
+  background: linear-gradient(135deg,#ec4899,#db2777);
+  color: white;
+}
+.pet-action-primary:hover { filter: brightness(.95); }
+.pet-action-secondary {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+.pet-action-disabled {
+  background: #fef3c7;
+  color: #a16207;
+  cursor: default;
+}
+.video-feed {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-height: 72vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-y;
+}
+.video-card {
+  position: relative;
+  width: min(100%, 360px);
+  max-height: 72vh;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 24px;
+  background: #0f172a;
+  box-shadow: 0 16px 36px rgba(15,23,42,.2);
+  scroll-snap-align: start;
+}
+.video-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0f172a;
+}
+.video-card-caption {
+  position: absolute;
+  right: 0;
+  bottom: 42px;
+  left: 0;
+  padding: 44px 16px 14px;
+  background: linear-gradient(transparent, rgba(15,23,42,.82));
+  color: #fff;
+  pointer-events: none;
+}
+.video-card-caption p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.video-card-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+.feed-loading-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #fbcfe8;
+  border-top-color: #db2777;
+  border-radius: 50%;
+  animation: feed-spin .8s linear infinite;
+}
+@keyframes feed-spin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 767px) {
+  .feed-grid { grid-template-columns: 1fr; }
+  .pet-card-image { height: 220px; }
+}
 </style>
  
 </head>
@@ -117,6 +485,10 @@ body { transition: all 0.3s ease }
 
     <button onclick="scrollFeed()" class="block w-full text-left hover:text-pink-500">
       🐾 Feed
+    </button>
+
+    <button onclick="abrirVideos()" class="block w-full text-left hover:text-pink-500">
+      ▶️ Vídeos
     </button>
 
 <button onclick="abrirPainelTutor()"
@@ -165,9 +537,9 @@ body { transition: all 0.3s ease }
   </div>
 </div>
 
-<div class="max-w-6xl mx-auto p-6 grid grid-cols-12 gap-6">
+<div class="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 px-4 py-4 md:p-6">
  
-<div class="col-span-3 space-y-4">
+<div class="col-span-1 md:col-span-3 space-y-4">
  
   <h1 onclick="toggleSidebar()"
     class="text-2xl font-bold text-pink-200 cursor-pointer">
@@ -194,7 +566,7 @@ body { transition: all 0.3s ease }
     </div>
   </div>
 
-  <input type="file" id="fotoPerfilInput" class="text-xs mt-2 w-full">
+  <input type="file" id="fotoPerfilInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="text-xs mt-2 w-full">
 
   <button onclick="salvarFotoPerfil()"
     class="bg-pink-500 text-white text-xs px-3 py-1 rounded mt-2">
@@ -217,7 +589,26 @@ body { transition: all 0.3s ease }
 <button onclick="setFiltroPorte('Todos')" id="fPorte-Todos" class="btn-filtro ativo">Todos</button>
 <button onclick="setFiltroPorte('Pequeno')" id="fPorte-Pequeno" class="btn-filtro">Pequeno</button>
 <button onclick="setFiltroPorte('Médio')" id="fPorte-Médio" class="btn-filtro">Médio</button>
+<button onclick="setFiltroPorte('Grande')" id="fPorte-Grande" class="btn-filtro">Grande</button>
 </div>
+</div>
+<div>
+  <label for="filtroEspecie" class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Espécie:</label>
+  <select id="filtroEspecie" class="select" onchange="setFiltroEspecie(this.value)">
+    <option value="Todos">Todas as espécies</option>
+    <option value="cao">Cachorro</option>
+    <option value="gato">Gato</option>
+    <option value="outro">Outro</option>
+  </select>
+</div>
+<div>
+  <label for="filtroDisponibilidade" class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Disponibilidade:</label>
+  <select id="filtroDisponibilidade" class="select" onchange="setFiltroDisponibilidade(this.value)">
+    <option value="Todos">Todos os status</option>
+    <option value="disponivel">Disponível</option>
+    <option value="em-processo">Em processo</option>
+    <option value="adotado">Adotado</option>
+  </select>
 </div>
 </div>
  
@@ -246,7 +637,7 @@ body { transition: all 0.3s ease }
  
 </div>
  
-<div class="col-span-6">
+<div class="col-span-1 md:col-span-9 min-w-0">
   
  <!-- oi -->
 <!-- HOME -->
@@ -395,46 +786,106 @@ body { transition: all 0.3s ease }
 
 </div>
 
-<!-- aqui -->
-  <div id="loginPage" class="hidden fixed inset-0 z-40 intro-bg flex items-center justify-center p-6">
-    <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full">
-      <div class="flex items-center justify-between mb-6">
-        <div>
-          <h3 id="loginCabecalho" class="font-bold text-slate-700 text-xl">Login</h3>
-          <p class="text-xs text-slate-500">Acesse sua conta e comece a usar o PetSocial.</p>
-        </div>
-        <button onclick="voltarHome()" class="text-slate-400 hover:text-slate-600">✕</button>
-      </div>
+  <div id="loginPage" class="hidden auth-overlay" role="dialog" aria-modal="true" aria-labelledby="loginCabecalho">
+    <div class="auth-shell container-fluid p-0">
+      <div class="row g-0">
+        <section class="auth-art col-md-6 d-none d-md-flex" aria-label="Sobre a comunidade PetSocial">
+          <div class="auth-art-content">
+            <div>
+              <div class="auth-brand-mark" aria-hidden="true">🐾</div>
+              <p class="auth-brand-name">PetSocial</p>
+            </div>
+            <div>
+              <h1 class="auth-art-title">Um novo melhor amigo pode estar pertinho.</h1>
+              <div class="auth-pet-bubbles" aria-hidden="true">
+                <span class="auth-pet-bubble">🐶</span>
+                <span class="auth-pet-bubble">🐱</span>
+                <span class="auth-pet-bubble">🐾</span>
+              </div>
+              <p class="auth-art-copy">Encontre pets para adoção, conheça quem cuida deles e compartilhe histórias cheias de carinho.</p>
+            </div>
+            <p class="mb-0 small text-white-50">Adoção, cuidado e amor em uma só comunidade.</p>
+          </div>
+        </section>
 
-      <div id="loginForm" class="space-y-3">
-        <p id="loginTitulo" class="font-bold text-slate-700 text-sm">Entre no PetSocial</p>
-        <input id="nomeUser" placeholder="Seu nome" class="input">
-        <input id="senhaUser" type="password" placeholder="Sua senha" class="input">
-        <button onclick="login()" class="bg-pink-500 hover:bg-pink-600 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
-          Entrar
-        </button>
-      </div>
+        <section class="auth-panel col-12 col-md-6" aria-label="Acesso à conta">
+          <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
+            <div>
+              <span class="auth-kicker">Comunidade pet</span>
+              <h2 id="loginCabecalho" class="auth-heading">Entrar</h2>
+              <p id="authDescription" class="auth-description mb-0">Entre para encontrar seu novo melhor amigo.</p>
+            </div>
+            <button type="button" onclick="voltarHome()" class="btn-close mt-1" aria-label="Fechar"></button>
+          </div>
 
-      <div id="criarContaForm" class="hidden space-y-3">
-        <p id="criarTitulo" class="font-bold text-slate-700 text-sm">Crie sua conta no PetSocial</p>
-        <input id="nomeUserCriar" placeholder="Seu nome" class="input">
-        <input id="emailUserCriar" type="email" placeholder="Seu e-mail" class="input">
-        <input id="senhaUserCriar" type="password" placeholder="Sua senha" class="input">
-        <select id="userTipo" class="select">
-          <option value="adotante">Quero Adotar um Pet 🏠</option>
-          <option value="tutor">Sou Tutor / Quero Doar Pet 📢</option>
-        </select>
-        <button onclick="criarConta()" class="bg-slate-700 hover:bg-slate-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
-          Criar conta
-        </button>
+          <form id="loginForm" class="d-grid gap-3" onsubmit="event.preventDefault(); login()">
+            <p id="loginTitulo" class="auth-label mb-0">Que bom ter você de volta!</p>
+            <div>
+              <label for="nomeUser" class="form-label auth-label">E-mail</label>
+              <input id="nomeUser" type="email" autocomplete="email" placeholder="voce@email.com" class="form-control auth-input" required>
+            </div>
+            <div>
+              <label for="senhaUser" class="form-label auth-label">Senha</label>
+              <input id="senhaUser" type="password" autocomplete="current-password" placeholder="Sua senha" class="form-control auth-input" required>
+            </div>
+            <button type="submit" class="btn auth-primary">Entrar</button>
+            <button type="button" onclick="abrirRecuperacao()" class="btn btn-link auth-link p-0 text-center text-decoration-none small">
+              Esqueci minha senha
+            </button>
+            <p class="auth-switch text-center mb-0 pt-3">
+              Ainda não tem uma conta?
+              <button type="button" onclick="abrirLogin('criar')" class="btn btn-link auth-link p-0">Cadastre-se</button>
+            </p>
+          </form>
+
+          <form id="criarContaForm" class="hidden d-grid gap-3" onsubmit="event.preventDefault(); criarConta()">
+            <p id="criarTitulo" class="auth-label mb-0">Faça parte da nossa comunidade!</p>
+            <div>
+              <label for="nomeUserCriar" class="form-label auth-label">Nome</label>
+              <input id="nomeUserCriar" autocomplete="name" placeholder="Como podemos te chamar?" class="form-control auth-input" required>
+            </div>
+            <div>
+              <label for="emailUserCriar" class="form-label auth-label">E-mail</label>
+              <input id="emailUserCriar" type="email" autocomplete="email" placeholder="voce@email.com" class="form-control auth-input" required>
+            </div>
+            <div>
+              <label for="senhaUserCriar" class="form-label auth-label">Senha</label>
+              <input id="senhaUserCriar" type="password" autocomplete="new-password" placeholder="Crie uma senha" class="form-control auth-input" required>
+            </div>
+            <div>
+              <label for="userTipo" class="form-label auth-label">Como deseja participar?</label>
+              <select id="userTipo" class="form-select auth-select" onchange="atualizarCamposOngCadastro()">
+                <option value="adotante">Quero adotar um pet 🏠</option>
+                <option value="tutor">Sou tutor e quero divulgar um pet 📢</option>
+                <option value="ong">Represento uma ONG 🏥 (aprovação necessária)</option>
+              </select>
+              <p class="form-text mb-0">A ONG informa razão social e CNPJ; a equipe revisa a solicitação antes de liberar publicações.</p>
+            </div>
+            <div id="ongDadosCadastro" class="hidden">
+              <div class="mb-3">
+                <label for="ongRazaoSocialCriar" class="form-label auth-label">Razão social da ONG</label>
+                <input id="ongRazaoSocialCriar" maxlength="180" autocomplete="organization" class="form-control auth-input">
+              </div>
+              <div>
+                <label for="ongCnpjCriar" class="form-label auth-label">CNPJ</label>
+                <input id="ongCnpjCriar" maxlength="14" minlength="14" inputmode="text" autocomplete="off" placeholder="12ABC34501DE35" class="form-control auth-input">
+                <p class="form-text mb-0">Digite os 14 caracteres, sem pontos ou barras. CNPJ alfanumérico também é aceito.</p>
+              </div>
+            </div>
+            <button type="submit" class="btn auth-primary">Criar minha conta</button>
+            <p class="auth-switch text-center mb-0 pt-3">
+              Já tem uma conta?
+              <button type="button" onclick="abrirLogin('entrar')" class="btn btn-link auth-link p-0">Entrar</button>
+            </p>
+          </form>
+
+          <div class="mt-4 pt-3 border-top">
+            <button type="button" onclick="loginAdmin()" class="btn auth-admin w-100">
+              Acesso administrativo
+            </button>
+          </div>
+        </section>
       </div>
-      
-      <button onclick="loginAdmin()" class="bg-black hover:bg-zinc-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-xs mt-3">
-        Modo Admin Geral
-      </button>
-      <button onclick="abrirRecuperacao()" class="text-pink-600 hover:text-pink-700 text-xs font-semibold w-full mt-3">
-        Esqueci minha senha
-      </button>
     </div>
   </div>
 
@@ -469,7 +920,7 @@ body { transition: all 0.3s ease }
       <div class="grid md:grid-cols-2 gap-6">
         <div class="flex flex-col items-center gap-4">
           <img id="perfilFotoPage" src="https://placekitten.com/200/200" class="w-36 h-36 rounded-full object-cover border-4 border-pink-200">
-          <input type="file" id="fotoPerfilInputPage" class="text-xs w-full">
+          <input type="file" id="fotoPerfilInputPage" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="text-xs w-full">
           <button onclick="salvarFotoPerfilPage()" class="bg-pink-500 text-white px-4 py-2 rounded-xl text-sm">Atualizar Foto</button>
         </div>
         <div class="space-y-4">
@@ -479,10 +930,26 @@ body { transition: all 0.3s ease }
           </div>
           <div>
             <label class="text-xs font-bold text-slate-500 uppercase">Tipo de perfil</label>
-            <select id="perfilTipoPage" class="select mt-1">
+            <select id="perfilTipoPage" class="select mt-1" onchange="atualizarCamposOngPerfil()">
               <option value="adotante">Quero Adotar um Pet 🏠</option>
               <option value="tutor">Sou Tutor / Quero Doar Pet 📢</option>
+              <option value="ong" id="perfilTipoOng" disabled>Sou uma ONG 🏥 (aprovação necessária)</option>
             </select>
+          </div>
+          <div id="ongDadosPerfil" class="hidden space-y-3">
+            <p id="ongStatusPerfil" class="text-sm text-slate-600 mb-0"></p>
+            <div id="ongMotivoPerfilBox" class="hidden rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+              <strong>Motivo da rejeição:</strong>
+              <span id="ongMotivoPerfil"></span>
+            </div>
+            <div>
+              <label for="ongRazaoSocialPerfil" class="text-xs font-bold text-slate-500 uppercase">Razão social da ONG</label>
+              <input id="ongRazaoSocialPerfil" maxlength="180" autocomplete="organization" class="input mt-1">
+            </div>
+            <div>
+              <label for="ongCnpjPerfil" class="text-xs font-bold text-slate-500 uppercase">CNPJ (14 caracteres)</label>
+              <input id="ongCnpjPerfil" maxlength="14" minlength="14" inputmode="text" autocomplete="off" class="input mt-1">
+            </div>
           </div>
           <div>
             <label class="text-xs font-bold text-slate-500 uppercase">Biografia</label>
@@ -517,6 +984,11 @@ body { transition: all 0.3s ease }
 <input id="nome" placeholder="Nome do pet" class="input mb-2">
 <input id="desc" placeholder="Descrição do pet para adoção..." class="input mb-2">
 <div class="grid grid-cols-2 gap-2 mb-2">
+<select id="especiePet" class="select">
+<option value="cao">Cachorro</option>
+<option value="gato">Gato</option>
+<option value="outro">Outro</option>
+</select>
 <select id="idadePet" class="select">
 <option value="Filhote">Filhote</option>
 <option value="Adulto">Adulto</option>
@@ -524,10 +996,11 @@ body { transition: all 0.3s ease }
 <select id="portePet" class="select">
 <option value="Pequeno">Porte Pequeno</option>
 <option value="Médio">Porte Médio</option>
+<option value="Grande">Porte Grande</option>
 </select>
 </div>
  
-      <input type="file" id="img" class="text-xs text-slate-500 w-full mb-1">
+      <input type="file" id="img" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="text-xs text-slate-500 w-full mb-1">
  
       <div class="flex gap-2">
 <button onclick="criarPost()" class="bg-pink-500 text-white font-bold p-2 flex-1 rounded text-sm mt-2">Postar no Feed</button>
@@ -535,7 +1008,19 @@ body { transition: all 0.3s ease }
 </div>
 </div>
  
-    <div id="feed" class="space-y-4"></div>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-pink-500">Encontre seu companheiro</p>
+        <h2 class="mb-0 text-xl font-extrabold text-slate-800">Pets para adoção</h2>
+      </div>
+      <div class="flex w-full items-center gap-2 sm:w-auto">
+        <label for="buscaFeed" class="sr-only">Buscar por nome do pet ou tutor</label>
+        <input id="buscaFeed" type="search" class="form-control min-w-0 rounded-xl border-pink-100 bg-white/95 text-sm shadow-sm focus:border-pink-400 focus:ring-pink-200 sm:w-72"
+          placeholder="🔎 Buscar pet ou tutor" oninput="setBuscaFeed(this.value)">
+        <span id="feedCount" class="shrink-0 rounded-full bg-white px-3 py-2 text-xs font-bold text-slate-500 shadow-sm"></span>
+      </div>
+    </div>
+    <div id="feed" class="feed-grid"></div>
     </div>
     <div id="chatPage" class="hidden">
       <div class="bg-white p-4 rounded-xl shadow border">
@@ -544,6 +1029,28 @@ body { transition: all 0.3s ease }
           Faça login para abrir canais de mensagens.
         </div>
       </div>
+    </div>
+
+    <div id="videosPage" class="hidden">
+      <div class="mb-4 rounded-2xl border border-pink-100 bg-white/95 p-4 shadow-sm">
+        <p class="mb-1 text-xs font-bold uppercase tracking-wider text-pink-500">Vídeos PetSocial</p>
+        <h2 class="mb-1 text-xl font-extrabold text-slate-800">Histórias em movimento</h2>
+        <p class="mb-0 text-sm text-slate-600">Role os vídeos na vertical. Envie MP4 ou WebM de até 20 MB.</p>
+      </div>
+
+      <div id="videoUploadBox" class="mb-4 rounded-2xl border border-pink-100 bg-white/95 p-4 shadow-sm">
+        <label for="videoCaption" class="mb-1 block text-sm font-bold text-slate-700">Legenda (opcional)</label>
+        <textarea id="videoCaption" maxlength="200" rows="2" class="form-control mb-3 rounded-xl border-pink-100"
+          placeholder="Conte um pouco sobre este vídeo"></textarea>
+        <label for="videoFile" class="mb-1 block text-sm font-bold text-slate-700">Vídeo</label>
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,.mp4,.webm"
+          class="form-control mb-3 rounded-xl border-pink-100">
+        <button onclick="publicarVideo()" class="w-full rounded-xl bg-pink-500 px-4 py-3 font-bold text-white hover:bg-pink-600">
+          Publicar vídeo
+        </button>
+      </div>
+
+      <div id="videoFeed" class="video-feed" aria-label="Feed vertical de vídeos"></div>
     </div>
  
   </div>
@@ -584,30 +1091,83 @@ body { transition: all 0.3s ease }
   </div>
 </footer>
  
+<script src="/static/js/api.js"></script>
 <script>
-
-const BIN_ID = "6a24bf56da38895dfe92f511";
-const API_KEY = "$2a$10$QIrE3mo4f9n3TmF5qETxkuB8cnAq2vVI7T8tPB0MzUKPwQCwOfKny"; 
-const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
 let usuario = null
 let isAdmin = false
-let contas = JSON.parse(localStorage.getItem("petsocialContas") || "[]")
-let emailEmRecuperacao = ""
-let codigoRecuperacaoAtual = ""
+const usuarioPodeGerenciarPets = user => user && (
+  user.tipo === "tutor" || (user.tipo === "ong" && user.ong_aprovada)
+)
+function mensagemStatusOng(user){
+  if(user?.tipo !== "ong") return ""
+  if(user.ong_status === "pendente") return " — solicitação de ONG em análise"
+  if(user.ong_status === "aprovada") return " — ONG aprovada"
+  if(user.ong_status === "rejeitada"){
+    return " — solicitação de ONG rejeitada; veja o motivo no perfil"
+  }
+  return " — informe os dados da ONG no perfil para solicitar aprovação"
+}
+
+function atualizarCamposOngCadastro(){
+  const isOng = document.getElementById("userTipo").value === "ong"
+  document.getElementById("ongDadosCadastro").classList.toggle("hidden", !isOng)
+  document.getElementById("ongRazaoSocialCriar").required = isOng
+  document.getElementById("ongCnpjCriar").required = isOng
+}
+
+function atualizarCamposOngPerfil(){
+  const isOng = usuario?.tipo === "ong"
+    && document.getElementById("perfilTipoPage").value === "ong"
+  const box = document.getElementById("ongDadosPerfil")
+  box.classList.toggle("hidden", !isOng)
+  if(!isOng) return
+
+  const readOnly = usuario.ong_status === "aprovada"
+  const razaoSocial = document.getElementById("ongRazaoSocialPerfil")
+  const cnpj = document.getElementById("ongCnpjPerfil")
+  razaoSocial.value = usuario.ong_razao_social || ""
+  cnpj.value = usuario.ong_cnpj || ""
+  razaoSocial.disabled = readOnly
+  cnpj.disabled = readOnly
+  razaoSocial.required = !readOnly
+  cnpj.required = !readOnly
+  document.getElementById("ongStatusPerfil").innerText =
+    usuario.ong_status === "aprovada"
+      ? "Dados verificados pela equipe."
+      : usuario.ong_status === "rejeitada"
+        ? "Atualize os dados e salve para reenviar a solicitação."
+        : "A equipe revisará os dados antes de liberar publicações."
+  document.getElementById("ongMotivoPerfilBox").classList.toggle(
+    "hidden",
+    usuario.ong_status !== "rejeitada"
+  )
+  document.getElementById("ongMotivoPerfil").innerText =
+    usuario.ong_motivo_rejeicao || ""
+}
 
 let posts = []
 let stories = []
+let videos = []
 let chats = []
+let adoptions = []
+let feedCarregado = false
+let carregandoFeed = false
 let chatDrafts = {}
+let conversaAtual = null
 
 let filtroIdade = 'Todos'
 let filtroPorte = 'Todos'
+let filtroEspecie = 'Todos'
+let filtroDisponibilidade = 'Todos'
+let buscaFeed = ''
 
 let syncAtivo = false
 
 let storyAtual = 0
 let storyTimer = null
+let videoObserver = null
+let renderedVideosKey = null
 function abrirIntro() {
   document.getElementById("homePage").classList.add("hidden");
   document.getElementById("introPage").classList.remove("hidden");
@@ -624,19 +1184,22 @@ function abrirLogin(modo = 'entrar') {
   const loginTitulo = document.getElementById("loginTitulo")
   const criarTitulo = document.getElementById("criarTitulo")
   const loginCabecalho = document.getElementById("loginCabecalho")
+  const authDescription = document.getElementById("authDescription")
 
   if(modo === 'criar'){
     loginForm.classList.add("hidden")
     criarContaForm.classList.remove("hidden")
-    loginTitulo.innerText = "Entre no PetSocial"
+    loginTitulo.innerText = "Que bom ter você de volta!"
     criarTitulo.innerText = "Crie sua conta no PetSocial"
     loginCabecalho.innerText = "Criar conta"
+    authDescription.innerText = "Faça parte da comunidade que aproxima pets e famílias."
   } else {
     loginForm.classList.remove("hidden")
     criarContaForm.classList.add("hidden")
-    loginTitulo.innerText = "Entre no PetSocial"
+    loginTitulo.innerText = "Que bom ter você de volta!"
     criarTitulo.innerText = "Crie sua conta no PetSocial"
-    loginCabecalho.innerText = "Login"
+    loginCabecalho.innerText = "Entrar"
+    authDescription.innerText = "Entre para encontrar seu novo melhor amigo."
   }
 }
 
@@ -681,26 +1244,38 @@ function abrirStory(index){
 async function carregar(){
   if(syncAtivo) return;
   syncAtivo = true
+  const primeiroCarregamento = !feedCarregado
+  if(primeiroCarregamento){
+    carregandoFeed = true
+    renderFeed()
+  }
 
   try {
-    const res = await fetch(URL, { headers: { "X-Master-Key": API_KEY } });
-    if (!res.ok) {
-      throw new Error(`Não foi possível carregar os dados (${res.status}).`)
-    }
-
-    const data = await res.json();
-    const record = data.record || {};
-
-    posts = Array.isArray(record.posts) ? record.posts : [];
-    stories = Array.isArray(record.stories) ? record.stories : [];
-    chats = Array.isArray(record.chats) ? record.chats : [];
+    const canManageAdoptions = usuarioPodeGerenciarPets(usuario)
+    const [petsData, storiesData, videosData, conversationsData, adoptionsData] = await Promise.all([
+      apiRequest("/api/pets/"),
+      apiRequest("/api/pet-stories/"),
+      apiRequest("/api/videos/"),
+      apiRequest("/api/conversations/"),
+      canManageAdoptions
+        ? apiRequest("/api/adoptions/")
+        : Promise.resolve({ adoptions: [] })
+    ]);
+    posts = petsData.pets;
+    stories = storiesData.stories;
+    videos = videosData.videos;
+    chats = conversationsData.conversations;
+    adoptions = adoptionsData.adoptions;
+    feedCarregado = true
 
     render();
   } catch(e){
     console.error(e)
-    alert("Não foi possível carregar os dados agora. Tente novamente em instantes.")
+    alert(e.message)
   } finally {
+    carregandoFeed = false
     syncAtivo = false
+    if(primeiroCarregamento) renderFeed()
   }
 }
 
@@ -733,16 +1308,35 @@ function setFiltroPorte(valor){
   renderFeed();
 }
 
-async function salvar(){
-  try {
-    await fetch(URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
-      body: JSON.stringify({ posts, stories, chats })
-    });
-  } catch (err) {
-    console.error(err);
-  }
+function setFiltroEspecie(valor){
+  filtroEspecie = valor
+  renderFeed()
+}
+
+function setFiltroDisponibilidade(valor){
+  filtroDisponibilidade = valor
+  renderFeed()
+}
+
+function setBuscaFeed(valor){
+  buscaFeed = valor.trim()
+  renderFeed()
+}
+
+function limparFiltrosFeed(){
+  filtroIdade = 'Todos'
+  filtroPorte = 'Todos'
+  filtroEspecie = 'Todos'
+  filtroDisponibilidade = 'Todos'
+  buscaFeed = ''
+  document.querySelectorAll("[id^='fIdade-'], [id^='fPorte-']")
+    .forEach(button => button.classList.remove("ativo"))
+  document.getElementById("fIdade-Todos").classList.add("ativo")
+  document.getElementById("fPorte-Todos").classList.add("ativo")
+  document.getElementById("filtroEspecie").value = "Todos"
+  document.getElementById("filtroDisponibilidade").value = "Todos"
+  document.getElementById("buscaFeed").value = ""
+  renderFeed()
 }
 
 function voltarHome() {
@@ -763,38 +1357,25 @@ function voltarHome() {
 }
 
 //stories
-function criarStory(){
-
-  if(!usuario || usuario.tipo !== "tutor"){
-    return alert("A opção de publicar está disponível apenas para quem é tutor ou quer doar pet.")
+async function criarStory(){
+  if(!usuarioPodeGerenciarPets(usuario)){
+    return alert("A publicação de stories está disponível apenas para tutores e ONGs.")
   }
+  const file = document.getElementById("img").files[0]
+  const nomePet = document.getElementById("nome").value.trim()
+  if(!file || !nomePet) return alert("Informe o nome do pet e escolha uma imagem.")
 
-  const file = img.files[0]
-
-  if(!file){
-    return alert("Escolha uma imagem")
+  const formData = new FormData()
+  formData.append("nome_pet", nomePet)
+  formData.append("imagem", file)
+  try {
+    await apiRequest("/api/pet-stories/", { method: "POST", body: formData })
+    document.getElementById("img").value = ""
+    document.getElementById("nome").value = ""
+    await carregar()
+  } catch(error) {
+    alert(error.message)
   }
-
-  const reader = new FileReader()
-
-  reader.onload = async e => {
-
-    stories.unshift({
-      id: Date.now(),
-      usuario: usuario.nome,
-      fotoPerfil: usuario.foto,
-      imagem: e.target.result,
-      criadoEm: Date.now()
-    })
-
-    await salvar()
-
-    renderStories()
-
-    img.value = ""
-  }
-
-  reader.readAsDataURL(file)
 }
 function renderStories(){
 
@@ -802,9 +1383,7 @@ function renderStories(){
 
   const agora = Date.now()
 
-  stories = stories.filter(
-    s => agora - s.criadoEm < 86400000
-  ) // 24h
+  stories = stories.filter(s => agora - s.criadoEm < 86400000)
 
   let html = ""
 
@@ -816,13 +1395,13 @@ function renderStories(){
         <div class="story"
              onclick="abrirStory(${index})">
 
-          <img src="${s.imagem}"
+          <img src="${escapeHtml(s.imagem)}"
                class="w-full h-full object-cover">
 
         </div>
 
         <span class="text-[10px] mt-1">
-          ${s.usuario}
+          ${escapeHtml(s.usuario)}
         </span>
 
       </div>
@@ -830,6 +1409,110 @@ function renderStories(){
   })
 
   el.innerHTML = html
+}
+
+function renderVideos(){
+  const el = document.getElementById("videoFeed")
+  if(!el) return
+
+  const videosKey = videos
+    .map(video => `${video.id}:${video.arquivo}:${video.legenda}`)
+    .join("|")
+  if(videosKey === renderedVideosKey) return
+  renderedVideosKey = videosKey
+  if(videoObserver) videoObserver.disconnect()
+
+  if(videos.length === 0){
+    el.innerHTML = `
+      <div class="w-full max-w-md rounded-2xl border border-pink-100 bg-white/95 p-8 text-center shadow-sm">
+        <div class="mb-2 text-4xl">🎬</div>
+        <h3 class="font-bold text-slate-700">Ainda não há vídeos</h3>
+        <p class="mb-0 text-sm text-slate-500">Quando a comunidade publicar vídeos, eles aparecerão aqui.</p>
+      </div>`
+    return
+  }
+
+  el.innerHTML = videos.map(video => {
+    const podeExcluir = isAdmin || (usuario && usuario.id === video.usuarioId)
+    return `
+      <article class="video-card">
+        ${podeExcluir ? `
+          <button onclick="excluirVideo(${video.id})"
+            class="video-card-delete rounded-full bg-black/60 px-3 py-2 text-xs font-bold text-white"
+            aria-label="Excluir vídeo de ${escapeHtml(video.usuario)}">Excluir</button>
+        ` : ""}
+        <video src="${escapeHtml(video.arquivo)}" controls playsinline muted preload="none"
+          aria-label="Vídeo publicado por ${escapeHtml(video.usuario)}"></video>
+        <div class="video-card-caption">
+          <strong>${escapeHtml(video.usuario)}</strong>
+          <p>${escapeHtml(video.legenda || "Uma história da comunidade PetSocial 🐾")}</p>
+        </div>
+      </article>`
+  }).join("")
+
+  if("IntersectionObserver" in window){
+    videoObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target
+        if(entry.isIntersecting){
+          video.play().catch(error => {
+            if(error.name !== "NotAllowedError"){
+              console.error("Não foi possível reproduzir o vídeo.", error)
+            }
+          })
+        } else {
+          video.pause()
+        }
+      })
+    }, { root: el, threshold: 0.6 })
+    el.querySelectorAll("video").forEach(video => videoObserver.observe(video))
+  }
+}
+
+async function publicarVideo(){
+  if(!usuarioPodeGerenciarPets(usuario)){
+    return alert("A publicação de vídeos está disponível apenas para tutores e ONGs aprovadas.")
+  }
+
+  const input = document.getElementById("videoFile")
+  const file = input.files[0]
+  if(!file) return alert("Selecione um vídeo MP4 ou WebM.")
+  if(file.size > 20 * 1024 * 1024) return alert("O vídeo deve ter no máximo 20 MB.")
+
+  const formData = new FormData()
+  formData.append("arquivo", file)
+  formData.append("legenda", document.getElementById("videoCaption").value.trim())
+  const button = document.querySelector("#videoUploadBox button")
+  button.disabled = true
+  button.innerText = "Enviando vídeo..."
+
+  try {
+    const data = await apiRequest("/api/videos/", {
+      method: "POST",
+      body: formData
+    })
+    videos.unshift(data.video)
+    input.value = ""
+    document.getElementById("videoCaption").value = ""
+    renderVideos()
+    document.getElementById("videoFeed").scrollTo({ top: 0, behavior: "smooth" })
+  } catch(error) {
+    alert(error.message)
+  } finally {
+    button.disabled = false
+    button.innerText = "Publicar vídeo"
+  }
+}
+
+async function excluirVideo(videoId){
+  if(!confirm("Deseja excluir este vídeo?")) return
+  try {
+    await apiRequest(`/api/videos/${videoId}/`, { method: "DELETE" })
+    videos = videos.filter(video => video.id !== videoId)
+    renderVideos()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 function proximoStory(){
@@ -849,54 +1532,63 @@ function proximoStory(){
 // ==========================
 // LOGIN
 // ==========================
+async function autenticar(apenasAdmin = false){
+  const email = document.getElementById("nomeUser").value.trim().toLowerCase()
+  const password = document.getElementById("senhaUser").value
+  if(!email || !password) return alert("Informe seu e-mail e sua senha.")
+  try {
+    const data = await apiRequest("/api/login/", {
+      method: "POST",
+      body: { email, password }
+    })
+    if(apenasAdmin && !data.user.is_staff){
+      await apiRequest("/api/logout/", { method: "POST" })
+      return alert("Use uma conta administradora para acessar este modo.")
+    }
+    usuario = data.user
+    isAdmin = usuario.is_staff
+    await iniciar()
+  } catch(error) {
+    alert(error.message)
+  }
+}
+
 function login(){
-  const nome = document.getElementById("nomeUser").value.trim()
-  const senha = document.getElementById("senhaUser").value
-
-  if(!nome) return alert("Informe seu nome")
-  if(!senha) return alert("Informe uma senha")
-
-  const contaEncontrada = contas.find(conta =>
-    conta.nome.toLowerCase() === nome.toLowerCase()
-  )
-
-  if(!contaEncontrada) return alert("Conta não encontrada. Use a opção Criar conta.")
-  if(contaEncontrada.senha !== senha) return alert("Senha incorreta")
-
-  usuario = { ...contaEncontrada }
-  iniciar()
+  return autenticar()
 }
 
 function criarConta(){
+  return criarContaNoServidor()
+}
+
+async function criarContaNoServidor(){
   const nome = document.getElementById("nomeUserCriar").value.trim()
   const email = document.getElementById("emailUserCriar").value.trim().toLowerCase()
-  const senha = document.getElementById("senhaUserCriar").value
+  const password = document.getElementById("senhaUserCriar").value
   const tipo = document.getElementById("userTipo").value
-
-  if(!nome) return alert("Informe seu nome")
-  if(!senha) return alert("Informe uma senha")
-  if(email && !/^\S+@\S+\.\S+$/.test(email)) return alert("Informe um e-mail válido")
-
-  const contaExistente = contas.find(conta =>
-    (email && conta.email === email) || conta.nome.toLowerCase() === nome.toLowerCase()
-  )
-
-  if(contaExistente) return alert("Já existe uma conta com esses dados. Use a opção Entrar.")
-
-  const novaConta = {
-    id: Date.now(),
-    nome,
-    email: email || "",
-    senha,
-    tipo,
-    foto: "https://placekitten.com/200/200",
-    bio: tipo === "tutor" ? "Tutor de pets 🐶" : "Buscando um pet ❤️"
+  if(!nome || !email || !password) return alert("Preencha nome, e-mail e senha.")
+  const body = { nome, email, password, tipo }
+  if(tipo === "ong"){
+    body.ong_razao_social = document.getElementById("ongRazaoSocialCriar").value.trim()
+    body.ong_cnpj = document.getElementById("ongCnpjCriar").value.trim()
+    if(!body.ong_razao_social || !body.ong_cnpj){
+      return alert("Informe a razão social e o CNPJ da ONG.")
+    }
   }
-
-  contas.push(novaConta)
-  localStorage.setItem("petsocialContas", JSON.stringify(contas))
-  usuario = { ...novaConta }
-  iniciar()
+  try {
+    const data = await apiRequest("/api/register/", {
+      method: "POST",
+      body
+    })
+    usuario = data.user
+    isAdmin = usuario.is_staff
+    if(tipo === "ong"){
+      alert("Solicitação recebida. Você poderá publicar depois que a equipe analisar seus dados.")
+    }
+    await iniciar()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 function abrirRecuperacao(){
@@ -906,50 +1598,18 @@ function abrirRecuperacao(){
 function fecharRecuperacao(){
   document.getElementById("recuperacaoPage").classList.add("hidden")
   document.getElementById("codigoRecuperacaoBox").classList.add("hidden")
-  emailEmRecuperacao = ""
-  codigoRecuperacaoAtual = ""
 }
 
 function enviarCodigoRecuperacao(){
-  const email = document.getElementById("emailRecuperacao").value.trim().toLowerCase()
-  if(!/^\S+@\S+\.\S+$/.test(email)) return alert("Informe um e-mail válido")
-
-  const conta = contas.find(item => item.email === email)
-  if(!conta) return alert("Não encontramos uma conta com este e-mail")
-
-  emailEmRecuperacao = email
-  codigoRecuperacaoAtual = String(Math.floor(100000 + Math.random() * 900000))
-  document.getElementById("codigoRecuperacaoBox").classList.remove("hidden")
-
-  // O envio real precisa de um servidor ou serviço de e-mail configurado.
-  console.info("Código de recuperação para teste:", codigoRecuperacaoAtual)
-  alert("O código foi preparado para envio. Em produção, ele deve ser enviado pelo servidor para o e-mail cadastrado.")
+  alert("A recuperação de senha por e-mail ainda não está configurada.")
 }
 
 function redefinirSenha(){
-  const codigo = document.getElementById("codigoRecuperacao").value.trim()
-  const novaSenha = document.getElementById("novaSenha").value
-  if(codigo !== codigoRecuperacaoAtual) return alert("Código inválido ou expirado")
-  if(novaSenha.length < 4) return alert("A nova senha deve ter pelo menos 4 caracteres")
-
-  const conta = contas.find(item => item.email === emailEmRecuperacao)
-  conta.senha = novaSenha
-  localStorage.setItem("petsocialContas", JSON.stringify(contas))
-  alert("Senha redefinida com sucesso")
-  fecharRecuperacao()
+  alert("A recuperação de senha por e-mail ainda não está configurada.")
 }
 
 function loginAdmin(){
-  usuario = {
-    id: 1,
-    nome: "Admin",
-    tipo: "admin",
-    foto: "https://placekitten.com/200/200",
-    bio: "Administrador do PetSocial"
-  }
-  
-  isAdmin = true
-  iniciar()
+  return autenticar(true)
 }
 
 function fecharStory(){
@@ -961,7 +1621,7 @@ function fecharStory(){
     .classList.add("hidden")
 }
 
-function iniciar(){
+async function iniciar(){
 
   document.body.style.backgroundImage = "linear-gradient(rgba(244, 114, 182, 0.20), rgba(190, 24, 93, 0.28)), url('https://images.unsplash.com/photo-1680225580508-280697b1ffb1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGVzc29hcyUyMGUlMjBhbml0YWlzfGVufDB8fDB8fHww')";
   document.body.style.backgroundSize = "cover";
@@ -975,13 +1635,16 @@ function iniciar(){
   document.getElementById("app").style.display = "block";
 
   document.getElementById("infoBox").classList.remove("hidden");
-  document.getElementById("info").innerText = isAdmin ? "Modo administrador ativo" : `Bem-vindo(a), ${usuario.nome}!`;
+  const statusOng = mensagemStatusOng(usuario)
+  document.getElementById("info").innerText = isAdmin
+    ? "Modo administrador ativo"
+    : `Bem-vindo(a), ${usuario.nome}!${statusOng}`;
   document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
 
   document.getElementById("perfilNome").innerText = usuario.nome;
   document.getElementById("perfilBio").innerText = usuario.bio;
-  document.getElementById("perfilFoto").src = usuario.foto;
-  document.getElementById("perfilFotoPage").src = usuario.foto;
+  document.getElementById("perfilFoto").src = usuario.foto || "https://placekitten.com/200/200";
+  document.getElementById("perfilFotoPage").src = usuario.foto || "https://placekitten.com/200/200";
   document.getElementById("body").style.backgroundImage = "linear-gradient(rgba(244, 114, 182, 0.20), rgba(190, 24, 93, 0.28)), url('https://images.unsplash.com/photo-1680225580508-280697b1ffb1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8cGVzc29hcyUyMGUlMjBhbml0YWlzfGVufDB8fDB8fHww')";
   document.getElementById("body").style.backgroundSize = "cover";
   document.getElementById("body").style.backgroundPosition = "center";
@@ -992,62 +1655,54 @@ function iniciar(){
 "fixed inset-0 bg-pink-200/20 -z-10 pointer-events-none";
 
   const cadastroPetBox = document.getElementById("cadastroPetBox")
-  const podePublicar = usuario && usuario.tipo === "tutor"
+  const podePublicar = usuarioPodeGerenciarPets(usuario)
   cadastroPetBox.classList.toggle("hidden", !podePublicar)
+  document.getElementById("videoUploadBox").classList.toggle("hidden", !podePublicar)
 
   showPage('feedPage');
-  carregar();
-  renderStories();
+  await carregar();
 }
 
-function logout(){ location.reload() }
+async function logout(){
+  try {
+    await apiRequest("/api/logout/", { method: "POST" })
+    window.location.reload()
+  } catch(error) {
+    alert(error.message)
+  }
+}
 
 // ==========================
 // POST
 // ==========================
-function criarPost(){
-  if(!usuario || usuario.tipo !== "tutor"){
-    return alert("A opção de publicar está disponível apenas para quem é tutor ou quer doar pet.")
+async function criarPost(){
+  if(!usuarioPodeGerenciarPets(usuario)){
+    return alert("A opção de publicar está disponível apenas para tutores e ONGs.")
   }
 
-  const nomePet = nome.value.trim()
-  const descPet = desc.value.trim()
-  const idade = idadePet.value
-  const porte = portePet.value
-  const file = img.files[0]
+  const nomePet = document.getElementById("nome").value.trim()
+  const descPet = document.getElementById("desc").value.trim()
+  const file = document.getElementById("img").files[0]
+  if(!nomePet || !descPet || !file) return alert("Preencha os campos e selecione uma imagem.")
 
-  if(!nomePet || !descPet || !file) return alert("Preencha tudo")
-
-  if(file.size > 800000){
-    return alert("Imagem muito grande (máx 800kb)")
-  }
-
-  const reader = new FileReader()
-  reader.onload = async e => {
-    posts.unshift({
-      id: Date.now(),
-      nome: nomePet,
-      desc: descPet,
-      adotado: false,
-      idade, porte,
-      tutorId: usuario.id,
-      tutorNome: usuario.nome,
-      tutorBio: usuario.bio,
-      tutorFoto: usuario.foto,
-      foto: e.target.result,
-      likes: [],
-      comentarios: []
-    })
-
-    await salvar()
+  const formData = new FormData()
+  formData.append("nome", nomePet)
+  formData.append("descricao", descPet)
+  formData.append("especie", document.getElementById("especiePet").value)
+  formData.append("idade", document.getElementById("idadePet").value)
+  formData.append("porte", document.getElementById("portePet").value)
+  formData.append("foto", file)
+  try {
+    const data = await apiRequest("/api/pets/", { method: "POST", body: formData })
+    posts.unshift(data.pet)
     render()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-
-    nome.value = ""
-    desc.value = ""
-    img.value = ""
+    window.scrollTo({ top: 0, behavior: "smooth" })
+    document.getElementById("nome").value = ""
+    document.getElementById("desc").value = ""
+    document.getElementById("img").value = ""
+  } catch(error) {
+    alert(error.message)
   }
-  reader.readAsDataURL(file)
 }
 
 // ==========================
@@ -1055,68 +1710,120 @@ function criarPost(){
 // ==========================
 function renderFeed(){
   const f = document.getElementById("feed")
+  const count = document.getElementById("feedCount")
+  if(carregandoFeed){
+    if(count) count.textContent = "Carregando"
+    f.innerHTML = `
+      <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-3xl border border-pink-100 bg-white/95 px-6 py-12 text-center shadow-sm"
+        role="status" aria-live="polite">
+        <span class="feed-loading-spinner" aria-hidden="true"></span>
+        <span class="text-sm font-semibold text-slate-600">Buscando pets para adoção...</span>
+      </div>`
+    return
+  }
+  const normalizar = value => String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+  const especies = { cao: "Cachorro", gato: "Gato", outro: "Outro" }
+  const termoBusca = normalizar(buscaFeed)
 
   const filtrados = posts.filter(p => {
+    const especieNome = especies[p.especie] || p.especie
+    const textoPesquisavel = normalizar(
+      `${p.nome} ${p.tutorNome} ${p.especie} ${especieNome} ${p.desc}`
+    )
+    const status = p.statusAdocao || "disponivel"
     return (filtroIdade === 'Todos' || p.idade === filtroIdade) &&
-           (filtroPorte === 'Todos' || p.porte === filtroPorte)
+           (filtroPorte === 'Todos' || p.porte === filtroPorte) &&
+           (filtroEspecie === 'Todos' || p.especie === filtroEspecie) &&
+           (filtroDisponibilidade === 'Todos' || status === filtroDisponibilidade) &&
+           (!termoBusca || textoPesquisavel.includes(termoBusca))
   })
 
   if(filtrados.length === 0){
-    f.innerHTML = `<p>Nenhum pet encontrado</p>`
+    if(count) count.textContent = "0 pets"
+    f.innerHTML = `
+      <div class="col-span-full rounded-3xl border border-pink-100 bg-white/95 px-6 py-12 text-center shadow-sm">
+        <div class="mb-3 text-5xl">🐾</div>
+        <h3 class="mb-2 text-lg font-extrabold text-slate-700">Nenhum pet encontrado</h3>
+        <p class="mb-4 text-sm text-slate-500">Tente outro termo de busca ou ajuste os filtros.</p>
+        <button onclick="limparFiltrosFeed()" class="pet-action pet-action-primary">
+          Limpar filtros
+        </button>
+      </div>`
     return
   }
 
+  if(count) count.textContent = `${filtrados.length} ${filtrados.length === 1 ? "pet" : "pets"}`
   let html = ""
 
   filtrados.forEach(p => {
     p.likes = Array.isArray(p.likes) ? p.likes : []
     const jaCurtiu =
     usuario && p.likes.includes(usuario.id)
+    const isOwnPet = usuario && usuario.id === p.tutorId
+    const nomePet = escapeHtml(p.nome)
+    const nomeTutor = escapeHtml(p.tutorNome)
+    const descricao = escapeHtml(p.desc)
+    const especieNome = especies[p.especie] || p.especie
+    const statusClass = p.adotado
+      ? "adopted"
+      : p.statusAdocao === "em-processo"
+        ? "processing"
+        : ""
+    const statusLabel = p.adotado
+      ? "Adotado"
+      : p.statusAdocao === "em-processo"
+        ? "Em processo"
+        : "Disponível"
 
     html += `
-<div class="bg-white p-4 rounded mb-3">
-
-  <div class="flex items-center gap-2 mb-2">
-    <button onclick="abrirPerfilPublico(${p.tutorId})" class="flex items-center gap-2 text-left hover:opacity-80 transition-opacity">
-      <img src="${p.tutorFoto || "https://placekitten.com/200/200"}" class="w-8 h-8 rounded-full object-cover">
-      <p class="text-xs font-bold">${p.tutorNome}</p>
-    </button>
+<article class="pet-card">
+  <div class="pet-card-image">
+    <img src="${escapeHtml(p.foto)}" alt="Foto de ${nomePet}">
+    <span class="pet-status ${statusClass}">${statusLabel}</span>
   </div>
-
-  <img src="${p.foto}" class="w-full h-56 object-cover rounded mb-2">
-${p.adotado ? `
-<div class="bg-green-500 text-white text-center py-2 rounded mb-2 font-bold">
-    ✅ PET ADOTADO
-</div>
-` : ''}
-  <p class="text-xs">${p.desc}</p>
-
-  <button onclick="curtir(${p.id})">
-    ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
-  </button>
-
-  ${!p.adotado ? `
-<button onclick="interessarAdocao(${p.id}, '${p.nome}', ${p.tutorId}, '${p.tutorNome}')">
-    Adotar
-</button>
-` : `
-<span class="text-green-600 font-bold">
-    ✅ Já adotado
-</span>
-`}
-
-  ${usuario && usuario.id !== p.tutorId ? `
-  <button onclick="abrirConversa(${p.tutorId})"
-    class="ml-2 rounded bg-purple-500 px-3 py-1 text-xs font-bold text-white hover:bg-purple-600">
-    💬 Mensagem
-  </button>` : ""}
-
-  ${isAdmin ? `
-  <button onclick="excluirPost(${p.id})"
-    class="ml-2 rounded bg-red-500 px-3 py-1 text-xs font-bold text-white hover:bg-red-600">
-    🗑️ Excluir post
-  </button>` : ""}
-</div>
+  <div class="p-4">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <div>
+        <h3 class="mb-1 text-lg font-extrabold text-slate-800">${nomePet}</h3>
+        <button onclick="abrirPerfilPublico(${p.tutorId})" class="text-left text-xs font-bold text-pink-500 hover:text-pink-600">
+          por ${nomeTutor}
+        </button>
+      </div>
+      <button onclick="curtir(${p.id})"
+        class="pet-action ${jaCurtiu ? "pet-action-disabled" : "pet-action-secondary"}"
+        aria-label="${jaCurtiu ? "Descurtir" : "Curtir"} ${nomePet}">
+        ${jaCurtiu ? "❤️" : "🤍"} ${p.likes.length}
+      </button>
+    </div>
+    <p class="mb-3 min-h-10 text-sm leading-5 text-slate-600">${descricao}</p>
+    <div class="mb-4 flex flex-wrap gap-2">
+      ${p.especie ? `<span class="pet-chip">${escapeHtml(especieNome)}</span>` : ""}
+      ${p.idade ? `<span class="pet-chip">${escapeHtml(p.idade)}</span>` : ""}
+      ${p.porte ? `<span class="pet-chip">${escapeHtml(p.porte)}</span>` : ""}
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      ${isOwnPet ? `
+        <button disabled class="pet-action pet-action-disabled col-span-2">Seu anúncio</button>
+      ` : p.myAdoptionStatus === "solicitada" ? `
+        <button disabled class="pet-action pet-action-disabled">Solicitação pendente</button>
+      ` : p.myAdoptionStatus === "aprovada" ? `
+        <button disabled class="pet-action pet-action-disabled">Solicitação aprovada</button>
+      ` : p.adotado ? `
+        <button disabled class="pet-action pet-action-disabled">Já adotado</button>
+      ` : `
+        <button onclick="interessarAdocao(${p.id})" class="pet-action pet-action-primary ${usuario ? "" : "col-span-2"}">Solicitar adoção</button>
+      `}
+      ${!isOwnPet && usuario && usuario.id !== p.tutorId ? `
+        <button onclick="abrirConversa(${p.tutorId})" class="pet-action pet-action-secondary">💬 Mensagem</button>
+      ` : !isOwnPet && isAdmin ? `
+        <button onclick="excluirPost(${p.id})" class="pet-action bg-red-500 text-white">Excluir post</button>
+      ` : ""}
+    </div>
+  </div>
+</article>
 `
 
   })
@@ -1126,8 +1833,7 @@ ${p.adotado ? `
 
 function abrirPerfilPublico(id){
   const post = posts.find(p => p.tutorId === id)
-  const conta = contas.find(c => c.id === id)
-  const perfil = id === usuario?.id ? usuario : conta || post
+  const perfil = id === usuario?.id ? usuario : post
 
   if(!perfil) return alert("Perfil não encontrado")
 
@@ -1172,64 +1878,71 @@ async function excluirPost(id){
   const confirmou = confirm(`Excluir o post de ${post.tutorNome || "este usuário"}?`)
   if(!confirmou) return
 
-  posts = posts.filter(p => p.id !== id)
-  await salvar()
-  render()
+  try {
+    await apiRequest(`/api/pets/${id}/`, { method: "DELETE" })
+    posts = posts.filter(p => p.id !== id)
+    render()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 async function marcarAdotado(id) {
-
-    const pet = posts.find(p => p.id === id);
-
-    if (!pet) return;
-
-    pet.adotado = !pet.adotado;
-
-    await salvar();
-
+    const pet = posts.find(p => p.id === id)
+    if (!pet) return
+    const statuses = ["disponivel", "em-processo", "adotado"]
+    const currentIndex = statuses.indexOf(pet.statusAdocao || "disponivel")
+    const status = statuses[(currentIndex + 1) % statuses.length]
+    try {
+      await apiRequest(`/api/pets/${id}/status/`, {
+        method: "POST",
+        body: { status }
+      })
+      pet.statusAdocao = status
+      pet.adotado = status === "adotado"
+    } catch(error) {
+      alert(error.message)
+      return
+    }
     render();
-
     abrirPainelTutor();
+}
+
+async function decidirAdocao(adoptionId, status) {
+    const actionLabels = {
+        aprovada: "aprovar",
+        recusada: "recusar",
+        concluida: "concluir"
+    }
+    if (!confirm(`Deseja ${actionLabels[status] || "alterar"} esta solicitação?`)) {
+        return
+    }
+    try {
+        await apiRequest(`/api/adoptions/${adoptionId}/`, {
+            method: "POST",
+            body: { status }
+        })
+        await carregar()
+        await abrirPainelTutor()
+    } catch(error) {
+        alert(error.message)
+    }
 }
 
 // ==========================
 // LIKE
 // ==========================
-function curtir(id){
+async function curtir(id){
+  if(!usuario) return alert("Entre na sua conta para curtir um pet.")
   const p = posts.find(x => x.id === id)
-
-  if(p.likes.includes(usuario.id)){
-    p.likes = p.likes.filter(x => x !== usuario.id)
-  } else {
-    p.likes.push(usuario.id)
+  if(!p) return
+  try {
+    const data = await apiRequest(`/api/pets/${id}/likes/`, { method: "POST", body: {} })
+    p.likes = data.userIds
+    renderFeed()
+  } catch(error) {
+    alert(error.message)
   }
-
-  salvar()
-  renderFeed()
-}
-
-// ==========================
-// CHAT / ADOÇÃO
-function encontrarCanal(tutorId, tutorNome){
-  const ids = [usuario.id, tutorId].sort((a, b) => a - b)
-  const chave = `${ids[0]}-${ids[1]}`
-
-  let canal = chats.find(c => c.chave === chave)
-
-  if(!canal){
-    canal = {
-      id: Date.now(),
-      chave,
-      adotanteId: usuario.id,
-      adotanteNome: usuario.nome,
-      tutorId,
-      tutorNome,
-      mensagens: []
-    }
-    chats.push(canal)
-  }
-
-  return canal
 }
 
 async function abrirConversa(tutorId, tutorNome){
@@ -1242,13 +1955,25 @@ async function abrirConversa(tutorId, tutorNome){
   }
 
   const post = posts.find(item => item.tutorId === tutorId)
-  const conta = contas.find(item => item.id === tutorId)
-  const nomeContato = tutorNome || conta?.nome || post?.tutorNome || "Contato"
-
-  encontrarCanal(tutorId, nomeContato)
-  await salvar()
-  showPage("chatPage")
-  renderChats()
+  let canal = chats.find(item => item.outroId === tutorId)
+  if(!canal){
+    canal = {
+      id: tutorId,
+      outroId: tutorId,
+      outroNome: tutorNome || post?.tutorNome || "Contato",
+      mensagens: []
+    }
+    chats.push(canal)
+  }
+  conversaAtual = tutorId
+  try {
+    const data = await apiRequest(`/api/messages/?with=${encodeURIComponent(tutorId)}`)
+    canal.mensagens = data.messages
+    showPage("chatPage")
+    renderChats()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 async function interessarAdocao(petId){
@@ -1265,16 +1990,17 @@ async function interessarAdocao(petId){
     return alert("Você não pode adotar seu próprio pet.");
   }
 
-  const canal = encontrarCanal(pet.tutorId, pet.tutorNome || "Tutor")
-
-  canal.mensagens.push({
-    remetente: usuario.nome,
-    texto: `Quero adotar ${pet.nome}!`
-  })
-
-  await salvar()
-  showPage("chatPage")
-  renderChats()
+  try {
+    const observacoes = prompt("Conte ao tutor por que você quer adotar este pet (opcional):") || ""
+    await apiRequest(`/api/pets/${petId}/adoptions/`, {
+      method: "POST",
+      body: { observacoes }
+    })
+    await carregar()
+    await abrirConversa(pet.tutorId, pet.tutorNome)
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 // ==========================
@@ -1282,9 +2008,7 @@ async function interessarAdocao(petId){
 // ==========================
 function renderChats(){
   const el = document.getElementById("chat")
-  const meusCanais = chats.filter(c =>
-    c.adotanteId === usuario?.id || c.tutorId === usuario?.id
-  )
+  const meusCanais = chats
 
   if(!meusCanais.length){
     el.innerHTML = `<p class="text-xs text-slate-500">Nenhuma conversa por enquanto. Clique em “💬 Mensagem” no perfil de alguém para iniciar.</p>`
@@ -1294,22 +2018,21 @@ function renderChats(){
   let html = ""
 
   meusCanais.forEach(c => {
-    const outroNome = c.adotanteId === usuario.id ? c.tutorNome : c.adotanteNome
-
+    const outroNome = escapeHtml(c.outroNome || "Contato")
     html += `<div class="mb-4 rounded-xl border border-pink-100 bg-pink-50 p-3">
-      <p class="mb-2 font-bold text-slate-700">💬 ${outroNome || "Contato"}</p>`
+      <p class="mb-2 font-bold text-slate-700">💬 ${outroNome}</p>`
 
     c.mensagens.forEach(m => {
-      const minhaMensagem = m.remetente === usuario.nome
+      const minhaMensagem = m.remetenteId === usuario.id
       html += `<p class="mb-1 rounded-lg ${minhaMensagem ? "bg-pink-500 text-white" : "bg-white text-slate-700"} p-2">
-        <b>${m.remetente}:</b> ${m.texto}
+        <b>${escapeHtml(m.remetente)}:</b> ${escapeHtml(m.texto)}
       </p>`
     })
 
     html += `
       <div class="mt-2 flex gap-2">
-        <input id="msg-${c.id}" placeholder="Escreva uma mensagem..." class="flex-1 rounded-lg border p-2 text-xs">
-        <button onclick="responder(${c.id})" class="rounded-lg bg-pink-500 px-3 py-1 text-xs font-bold text-white">Enviar</button>
+        <input id="msg-${c.outroId}" placeholder="Escreva uma mensagem..." class="flex-1 rounded-lg border p-2 text-xs">
+        <button onclick="responder(${c.outroId})" class="rounded-lg bg-pink-500 px-3 py-1 text-xs font-bold text-white">Enviar</button>
       </div>
     </div>`
   })
@@ -1317,12 +2040,12 @@ function renderChats(){
   el.innerHTML = html
 
   meusCanais.forEach(c => {
-    const input = document.getElementById(`msg-${c.id}`)
+    const input = document.getElementById(`msg-${c.outroId}`)
     if(!input) return
 
-    input.value = chatDrafts[c.id] || ""
+    input.value = chatDrafts[c.outroId] || ""
     input.addEventListener("input", () => {
-      chatDrafts[c.id] = input.value
+      chatDrafts[c.outroId] = input.value
     })
   })
 
@@ -1338,39 +2061,32 @@ async function responder(id){
 
   if(!txt) return
 
-  const c = chats.find(x => x.id === id)
-
-  c.mensagens.push({
-    remetente: usuario.nome,
-    texto: txt
-  })
-
-  delete chatDrafts[id]
-  input.value = ""
-
-  await salvar()
-  renderChats()
+  try {
+    await apiRequest("/api/messages/", {
+      method: "POST",
+      body: { destinatario_id: id, mensagem: txt }
+    })
+    delete chatDrafts[id]
+    const data = await apiRequest(`/api/messages/?with=${encodeURIComponent(id)}`)
+    const canal = chats.find(item => item.outroId === id)
+    if(canal) canal.mensagens = data.messages
+    renderChats()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 // ==========================
 // RESET SEGURO
 // ==========================
 async function resetar(){
-  const conf = prompt("Digite RESETAR para apagar tudo")
-
-  if(conf === "RESETAR"){
-    posts = []
-    stories = []
-    chats = []
-    await salvar()
-    render()
-  }
+  alert("A limpeza do banco de dados deve ser feita pelo administrador no servidor.")
 }
 
-function abrirPainelTutor() {
+async function abrirPainelTutor() {
 
-    if (!usuario || usuario.tipo !== "tutor") {
-        return alert("Apenas tutores possuem este painel.");
+    if (!usuarioPodeGerenciarPets(usuario)) {
+        return alert("Apenas tutores e ONGs possuem este painel.");
     }
 
     showPage("painelTutorPage");
@@ -1390,49 +2106,70 @@ function abrirPainelTutor() {
         return;
     }
 
-    lista.innerHTML = meusPets.map(p => `
+    lista.innerHTML = meusPets.map(p => {
+      const solicitacoes = adoptions.filter(item => item.petId === p.id)
+      const statusLabels = {
+        solicitada: "Pendente",
+        aprovada: "Aprovada",
+        recusada: "Recusada",
+        concluida: "Concluída"
+      }
+      return `
     <div class="bg-white rounded-2xl overflow-hidden shadow-lg border border-pink-100">
 
         <img
-            src="${p.foto}"
-            alt="${p.nome}"
+            src="${escapeHtml(p.foto)}"
+            alt="${escapeHtml(p.nome)}"
             class="w-full h-56 object-cover"
         >
 
         <div class="p-4">
 
             <h3 class="font-bold text-lg text-slate-800">
-                ${p.nome}
+                ${escapeHtml(p.nome)}
             </h3>
 
             <p class="text-sm text-slate-600 mt-2">
-                ${p.desc}
+                ${escapeHtml(p.desc)}
             </p>
 
             <div class="mt-3 flex gap-2 flex-wrap">
-
-            <div class="mt-4">
-    <button
-        onclick="marcarAdotado(${p.id})"
-        class="${p.adotado ? 'bg-green-600' : 'bg-pink-500'} text-white px-3 py-2 rounded-lg text-sm font-bold">
-
-        ${p.adotado ? '✅ Adotado' : '🏠 Marcar como Adotado'}
-
-    </button>
-</div>
                 <span class="bg-pink-100 text-pink-700 px-2 py-1 rounded-full text-xs">
-                    ${p.idade}
+                    ${escapeHtml(p.idade)}
                 </span>
 
                 <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">
-                    ${p.porte}
+                    ${escapeHtml(p.porte)}
                 </span>
+            </div>
+
+            <div class="mt-4 border-t border-pink-100 pt-4">
+              <h4 class="font-bold text-sm text-slate-700 mb-2">Solicitações de adoção</h4>
+              ${solicitacoes.length === 0 ? `
+                <p class="text-sm text-slate-500">Nenhuma solicitação recebida.</p>
+              ` : solicitacoes.map(item => `
+                <div class="rounded-xl bg-slate-50 p-3 mb-2 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <strong class="text-sm">${escapeHtml(item.adotanteNome)}</strong>
+                    <span class="text-xs font-bold">${statusLabels[item.status] || escapeHtml(item.status)}</span>
+                  </div>
+                  ${item.observacoes ? `<p class="text-sm text-slate-600 mt-2">${escapeHtml(item.observacoes)}</p>` : ""}
+                  ${item.status === "solicitada" ? `
+                    <div class="mt-3 flex gap-2">
+                      <button onclick="decidirAdocao(${item.id}, 'aprovada')" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Aprovar</button>
+                      <button onclick="decidirAdocao(${item.id}, 'recusada')" class="bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Recusar</button>
+                    </div>
+                  ` : item.status === "aprovada" ? `
+                    <button onclick="decidirAdocao(${item.id}, 'concluida')" class="mt-3 bg-pink-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Concluir adoção</button>
+                  ` : ""}
+                </div>
+              `).join("")}
             </div>
 
         </div>
 
     </div>
-`).join("");
+`}).join("");
 
   }
 
@@ -1441,6 +2178,7 @@ function render(){
   renderFeed()
   renderChats()
   renderStories()
+  renderVideos()
 }
 
 setInterval(() => {
@@ -1455,6 +2193,7 @@ function showPage(pageId){
   const pages = [
     "feedPage",
     "chatPage",
+    "videosPage",
     "painelTutorPage"
 ]
   pages.forEach(id => {
@@ -1471,8 +2210,9 @@ function showPage(pageId){
   })
 
   const isChat = pageId === "chatPage"
-  document.getElementById("infoBox").classList.toggle("hidden", isChat)
-  document.getElementById("filtroBox").classList.toggle("hidden", isChat)
+  const isVideos = pageId === "videosPage"
+  document.getElementById("infoBox").classList.toggle("hidden", isChat || isVideos)
+  document.getElementById("filtroBox").classList.toggle("hidden", isChat || isVideos)
 }
 
 // funções extras opcionais
@@ -1485,6 +2225,12 @@ function scrollFeed(){
 function abrirChat(){
   showPage("chatPage")
   renderChats()
+  toggleSidebar()
+}
+
+function abrirVideos(){
+  showPage("videosPage")
+  renderVideos()
   toggleSidebar()
 }
 
@@ -1502,6 +2248,7 @@ function togglePerfil(){
     document.getElementById("perfilBioPage").value = usuario?.bio || ""
     document.getElementById("perfilTipoPage").value = usuario?.tipo || "adotante"
     document.getElementById("perfilFotoPage").src = usuario?.foto || "https://placekitten.com/200/200"
+    atualizarCamposOngPerfil()
   }
 
   perfilPage.classList.toggle("hidden")
@@ -1518,8 +2265,10 @@ function togglePerfil(){
 function abrirPerfilPage(){
   document.getElementById("perfilNomePage").value = usuario?.nome || ""
   document.getElementById("perfilBioPage").value = usuario?.bio || ""
+  document.getElementById("perfilTipoOng").disabled = usuario?.tipo !== "ong"
   document.getElementById("perfilTipoPage").value = usuario?.tipo || "adotante"
   document.getElementById("perfilFotoPage").src = usuario?.foto || "https://placekitten.com/200/200"
+  atualizarCamposOngPerfil()
   const perfilPage = document.getElementById("perfilPage")
   perfilPage.classList.remove("hidden")
   perfilPage.classList.remove("profile-transition")
@@ -1536,106 +2285,97 @@ async function salvarPerfilPage(){
   const nome = document.getElementById("perfilNomePage").value.trim()
   const bio = document.getElementById("perfilBioPage").value.trim()
   const tipo = document.getElementById("perfilTipoPage").value
-
-  if(!nome) return alert("Informe seu nome")
-
-  usuario.nome = nome
-  usuario.tipo = tipo
-  usuario.bio = bio || (tipo === "tutor" ? "Tutor de pets 🐶" : "Buscando um pet ❤️")
-
-  const contaIndex = contas.findIndex(conta => conta.id === usuario.id)
-  if(contaIndex >= 0){
-    contas[contaIndex].nome = usuario.nome
-    contas[contaIndex].tipo = usuario.tipo
-    contas[contaIndex].bio = usuario.bio
-    localStorage.setItem("petsocialContas", JSON.stringify(contas))
+  const body = { nome, bio, tipo }
+  if(tipo === "ong"){
+    const razaoSocial = document.getElementById("ongRazaoSocialPerfil").value.trim()
+    const cnpj = document.getElementById("ongCnpjPerfil").value.trim()
+    if(razaoSocial || cnpj){
+      if(!razaoSocial || !cnpj){
+        return alert("Informe a razão social e o CNPJ da ONG.")
+      }
+      body.ong_razao_social = razaoSocial
+      body.ong_cnpj = cnpj
+    }
   }
 
-  document.getElementById("perfilNome").innerText = usuario.nome
-  document.getElementById("perfilBio").innerText = usuario.bio
-  document.getElementById("perfilNomePage").value = usuario.nome
-  document.getElementById("perfilBioPage").value = usuario.bio
-  document.getElementById("perfilTipoPage").value = usuario.tipo
-  document.getElementById("info").innerText = `Bem-vindo(a), ${usuario.nome}!`
+  if(!nome) return alert("Informe seu nome")
+  try {
+    const data = await apiRequest("/api/profile/", {
+      method: "PATCH",
+      body
+    })
+    usuario = data.user
+    document.getElementById("perfilNome").innerText = usuario.nome
+    document.getElementById("perfilBio").innerText = usuario.bio
+    const statusOng = mensagemStatusOng(usuario)
+    document.getElementById("info").innerText = `Bem-vindo(a), ${usuario.nome}!${statusOng}`
+    document.getElementById("cadastroPetBox").classList.toggle(
+      "hidden",
+      !usuarioPodeGerenciarPets(usuario)
+    )
+    await carregar()
+    fecharPerfilPage()
+  } catch(error) {
+    alert(error.message)
+  }
+}
 
-  const cadastroPetBox = document.getElementById("cadastroPetBox")
-  cadastroPetBox.classList.toggle("hidden", usuario.tipo !== "tutor")
-
-  posts.forEach(p => {
-    if(p.tutorId === usuario.id){
-      p.tutorNome = usuario.nome
-      p.tutorFoto = usuario.foto
-    }
-  })
-
-  atualizarContaLocal()
-  await salvar()
-  render()
-  fecharPerfilPage()
+async function atualizarFotoPerfil(file){
+  if(!file) return alert("Escolha uma imagem")
+  const formData = new FormData()
+  formData.append("foto", file)
+  try {
+    const data = await apiRequest("/api/profile/photo/", {
+      method: "POST",
+      body: formData
+    })
+    usuario = data.user
+    document.getElementById("perfilFoto").src = usuario.foto
+    document.getElementById("perfilFotoPage").src = usuario.foto
+    await carregar()
+  } catch(error) {
+    alert(error.message)
+  }
 }
 
 async function salvarFotoPerfilPage(){
   const input = document.getElementById("fotoPerfilInputPage")
-  const file = input.files[0]
-
-  if(!file) return alert("Escolha uma imagem")
-
-  const reader = new FileReader()
-  reader.onload = async e => {
-    usuario.foto = e.target.result
-    document.getElementById("perfilFoto").src = usuario.foto
-    document.getElementById("perfilFotoPage").src = usuario.foto
-
-    posts.forEach(p => {
-      if(p.tutorId === usuario.id){
-        p.tutorFoto = usuario.foto
-      }
-    })
-
-    atualizarContaLocal()
-    await salvar()
-    render()
-  }
-  reader.readAsDataURL(file)
+  await atualizarFotoPerfil(input.files[0])
 }
 
 async function salvarFotoPerfil(){
   const input = document.getElementById("fotoPerfilInput")
-  const file = input.files[0]
-
-  if(!file) return alert("Escolha uma imagem")
-
-  const reader = new FileReader()
-
-  reader.onload = async e => {
-    usuario.foto = e.target.result
-    document.getElementById("perfilFoto").src = usuario.foto
-
-    // atualiza os posts do usuário
-    posts.forEach(p => {
-      if(p.tutorId === usuario.id){
-        p.tutorFoto = usuario.foto
-      }
-    })
-
-    atualizarContaLocal()
-    await salvar() // 🔥 salva no banco
-    render()
-  }
-
-  function atualizarContaLocal(){
-    if(!usuario || isAdmin) return
-
-    const indice = contas.findIndex(conta => conta.id === usuario.id)
-    if(indice === -1) return
-
-    contas[indice] = { ...contas[indice], ...usuario }
-    localStorage.setItem("petsocialContas", JSON.stringify(contas))
-  }
-
-  reader.readAsDataURL(file)
+  if(input) await atualizarFotoPerfil(input.files[0])
 }
+
+async function restaurarSessao(){
+  const params = new URLSearchParams(window.location.search)
+  try {
+    const data = await apiRequest("/api/session/")
+    if(data.user){
+      usuario = data.user
+      isAdmin = usuario.is_staff
+      await iniciar()
+    }
+    if(params.get("login") === "1" || window.location.hash === "#loginPage"){
+      abrirLogin(params.get("tipo") === "ong" ? "criar" : "entrar")
+      if(params.get("tipo") === "ong"){
+        document.getElementById("userTipo").value = "ong"
+        atualizarCamposOngCadastro()
+      }
+    }
+    if(params.get("chat") === "1"){
+      if(usuario) abrirChat()
+      else abrirLogin()
+    }
+  } catch(error) {
+    console.error(error)
+    if(params.get("login") === "1") abrirLogin()
+  }
+}
+
+restaurarSessao()
  </script>
- <script src="chat-widget.js"></script>
+ <script src="/static/js/chat-widget.js"></script>
 </body>
 </html>

@@ -6,13 +6,19 @@
   <meta name="description" content="PetSocial conecta animais, adotantes, ONGs e protetores.">
   <title>PetSocial | Encontre seu novo melhor amigo</title>
   <style>
-    :root { --ink:#181113; --pink:#ec4899; --pink-dark:#db2777; --blush:#fdf2f8; --paper:#fffcfd; --line:#f5b9dc; }
+    :root { --ink:#181113; --pink:#a61b5b; --pink-dark:#831843; --blush:#fdf2f8; --paper:#fffcfd; --line:#f5b9dc; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { margin:0; color:var(--ink); background:#fffafb; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     a { color:inherit; text-decoration:none; }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
+    .skip-link { position:absolute; top:8px; left:8px; z-index:20; padding:11px 14px; transform:translateY(-160%); border-radius:8px; background:#fff; color:#181113; box-shadow:0 3px 14px rgba(0,0,0,.2); }
+    .skip-link:focus { transform:translateY(0); }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     .container { width:min(1120px, calc(100% - 40px)); margin:auto; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; min-height:68px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:68px; }
+    .landing-nav { display:flex; align-items:center; justify-content:center; gap:18px; }
+    .landing-nav a { color:#4c3742; font-size:.82rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
     .brand { font-weight:800; letter-spacing:-.04em; font-size:1.12rem; }
     .brand span { color:var(--pink-dark); }
     .button { display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:9px; min-height:42px; padding:0 17px; color:#fff; background:var(--pink); font:700 .88rem inherit; cursor:pointer; transition:transform .2s, background .2s; }
@@ -23,6 +29,35 @@
     h1 { max-width:600px; margin:0 auto 14px; font-size:clamp(2rem, 4vw, 3.35rem); line-height:1.02; letter-spacing:-.065em; }
     .hero-card p { max-width:580px; margin:0 auto 20px; font-size:.98rem; line-height:1.5; }
     main { padding:175px 0 0; }
+    .video-feature { display:grid; grid-template-columns:minmax(0, 1fr) minmax(240px, 320px); gap:48px; align-items:center; padding:0 0 76px; }
+    .video-feature-copy { max-width:560px; }
+    .video-feature-copy h2 { margin:0 0 12px; font-size:clamp(1.7rem, 3vw, 2.45rem); line-height:1.08; letter-spacing:-.05em; }
+    .video-feature-copy > p:not(.eyebrow) { margin:0 0 20px; color:#65555c; line-height:1.6; }
+    .video-feature-actions { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+    .text-link { color:var(--pink-dark); font-size:.88rem; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+    .video-frame { width:min(100%, 300px); justify-self:center; }
+    .video-frame video { display:block; width:100%; aspect-ratio:9 / 16; object-fit:cover; border:6px solid #fff; border-radius:24px; background:#0f172a; box-shadow:0 16px 36px rgba(58,22,44,.16); }
+    .video-note { margin:9px 0 0; color:#65555c; font-size:.75rem; text-align:center; }
+    .tour-launch { margin-left:8px; border:1px solid var(--pink-dark); background:#fff; color:var(--pink-dark); }
+    .guided-tour { position:fixed; right:20px; bottom:20px; z-index:30; width:min(420px, calc(100% - 32px)); max-height:min(78vh, 620px); overflow:auto; padding:20px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 18px 55px rgba(36,12,26,.28); }
+    .guided-tour[hidden] { display:none; }
+    .guided-tour-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .guided-tour-header h2 { margin:0 0 6px; font-size:1.15rem; }
+    .guided-tour-header p, .tour-caption, .tour-voice-status { color:#5f4c54; font-size:.85rem; line-height:1.5; }
+    .guided-tour-header p { margin:0 0 14px; }
+    .tour-close { flex:none; min-height:40px; padding:0 12px; border:1px solid #e8c5d7; border-radius:9px; background:#fff; color:var(--pink-dark); font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+    .tour-chapters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:0; list-style:none; }
+    .tour-chapter { min-height:40px; padding:0 11px; border:1px solid #e8c5d7; border-radius:999px; background:#fff; color:#7a2455; font-family:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .tour-chapter[aria-current="step"] { border-color:var(--pink-dark); background:var(--pink-dark); color:#fff; }
+    .tour-caption { min-height:72px; margin:0; padding:14px; border-radius:12px; background:var(--blush); }
+    .tour-voice-status { margin:10px 0 14px; font-size:.75rem; }
+    .tour-controls { display:flex; flex-wrap:wrap; gap:8px; }
+    .tour-controls button { min-height:42px; padding:0 12px; border:1px solid #e8c5d7; border-radius:9px; background:#fff; color:var(--pink-dark); font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+    .tour-controls .button { border:0; background:var(--pink); color:#fff; }
+    .tour-highlight { outline:4px solid #db2777; outline-offset:6px; border-radius:12px; }
+    @media (prefers-reduced-motion: reduce) {
+      .tour-highlight { scroll-behavior:auto; }
+    }
     .section-heading { margin-bottom:22px; }
     .section-heading h2 { margin:0 0 7px; font-size:1.4rem; letter-spacing:-.04em; }
     .section-heading p { margin:0; color:#65555c; font-size:.93rem; }
@@ -34,6 +69,30 @@
     .pet-copy h3 { margin:0 0 5px; font-size:1rem; }
     .pet-copy p { margin:0; color:#5f4c54; font-size:.82rem; line-height:1.45; }
     .tag { display:inline-block; margin-bottom:8px; color:#a21caf; font-size:.72rem; font-weight:800; }
+    .pet-controls { display:grid; gap:12px; margin:18px 0 4px; }
+    .pet-search { width:min(100%, 420px); min-height:44px; padding:0 13px; border:1px solid #e8c5d7; border-radius:10px; background:#fff; font:inherit; }
+    .filter-list { display:flex; flex-wrap:wrap; gap:8px; }
+    .filter-button, .favorite-button, .pet-details-button { min-height:44px; padding:0 13px; border:1px solid #e8c5d7; border-radius:999px; background:#fff; color:#7a2455; font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+    .filter-button[aria-pressed="true"] { border-color:var(--pink-dark); background:var(--pink-dark); color:#fff; }
+    .pet-result-count { margin:0; color:#65555c; font-size:.8rem; }
+    .pet-card[hidden] { display:none; }
+    .pet-card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+    .favorite-button[aria-pressed="true"] { border-color:#f9a8d4; background:#fce7f3; color:#9d174d; }
+    .favorite-button, .pet-details-button { min-height:40px; padding:0 10px; font-size:.73rem; }
+    .pet-demo-note { margin:0; color:#75636c; font-size:.73rem; }
+    .empty-pets { grid-column:1 / -1; margin:0; padding:30px 12px; color:#65555c; text-align:center; }
+    .pet-dialog { width:min(680px, calc(100% - 24px)); max-width:680px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; padding:26px; border:0; border-radius:20px; color:var(--ink); box-shadow:0 24px 70px rgba(36,12,26,.28); }
+    .pet-dialog::backdrop { background:rgba(24,17,19,.58); backdrop-filter:blur(3px); }
+    .pet-dialog-close { display:block; margin:0 0 14px auto; padding:7px 12px; border:0; border-radius:999px; background:#fce7f3; color:#831843; font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+    .pet-dialog-content { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:22px; align-items:center; }
+    .pet-dialog-content img { display:block; width:100%; aspect-ratio:1 / .9; border-radius:14px; object-fit:cover; }
+    .pet-dialog-content h2 { margin:0 0 8px; font-size:1.7rem; }
+    .pet-dialog-content p { color:#65555c; line-height:1.55; }
+    .pet-dialog-content .tag { margin:0 0 8px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
     .how-it-works { padding:70px 0; background:var(--blush); }
     .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
     .step { padding:22px; border-radius:17px; background:#fff; }
@@ -56,13 +115,24 @@
       .hero-image { min-height:360px; padding:20px 14px 0; }
       .hero-card { padding:25px 18px; margin-bottom:-125px; }
       main { padding-top:175px; }
+      .video-feature { grid-template-columns:1fr; gap:28px; padding-bottom:60px; }
+      .video-feature-copy { margin:auto; text-align:center; }
+      .video-feature-actions { justify-content:center; }
+      .tour-launch { margin:8px 0 0; }
+      .video-frame { width:min(100%, 270px); }
       .pet-grid { grid-template-columns:repeat(2, 1fr); gap:12px; padding:12px; }
       .steps { grid-template-columns:1fr; }
       .footer-grid { grid-template-columns:repeat(2, 1fr); }
       .footer-grid > :first-child { grid-column:1 / -1; }
+      .pet-dialog { padding:18px; }
+      .pet-dialog-content { grid-template-columns:1fr; gap:14px; }
+      .pet-dialog-content img { max-height:220px; }
+      .guided-tour { right:10px; bottom:10px; width:calc(100% - 20px); max-height:70vh; padding:16px; }
     }
     @media (max-width:440px) {
-      .topbar { min-height:58px; }
+      .topbar { min-height:58px; flex-wrap:wrap; padding:8px 0; }
+      .landing-nav { order:3; flex-basis:100%; justify-content:flex-start; gap:16px; overflow-x:auto; padding:4px 2px 8px; }
+      .landing-nav a { flex:none; white-space:nowrap; }
       .pet-grid { grid-template-columns:1fr; }
       .hero-card { margin-bottom:-140px; }
       main { padding-top:190px; }
@@ -70,8 +140,14 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
   <header class="container topbar">
     <a class="brand" href="landing.html">Pet<span>Social</span> 🐾</a>
+    <nav class="landing-nav" aria-label="Navegação principal">
+      <a href="#pets-title">Pets</a>
+      <a href="#how-title">Como funciona</a>
+      <a href="#faq-title">Perguntas frequentes</a>
+    </nav>
     <a class="button" href="index.html#loginPage">Entrar</a>
   </header>
 
@@ -81,28 +157,62 @@
       <h1 id="hero-title">Adoção, cuidado e amor pelos animais em um só lugar</h1>
       <p>Encontre pets que procuram uma família, converse com protetores e aproxime-se de ONGs que transformam vidas todos os dias.</p>
       <a class="button" href="index.html#loginPage">Cadastre-se gratuitamente</a>
+      <button id="start-tour" class="button tour-launch" type="button">Fazer tour com narração</button>
     </div>
   </section>
 
-  <main>
+  <main id="main-content" tabindex="-1">
+    <section class="container video-feature" aria-labelledby="video-feature-title">
+      <div class="video-feature-copy">
+        <p class="eyebrow">Conheça o PetSocial</p>
+        <h2 id="video-feature-title">Toda história feliz começa com uma chance</h2>
+        <p>Veja como o PetSocial aproxima pets, adotantes e organizações para transformar encontros em novos lares.</p>
+        <div class="video-feature-actions">
+          <a class="button" href="index.html#loginPage">Encontrar meu pet</a>
+          <a class="text-link" href="#pets-title">Conhecer os pets</a>
+        </div>
+      </div>
+      <div class="video-frame">
+        <video controls muted playsinline preload="metadata"
+          aria-label="Vídeo animado demonstrativo do PetSocial">
+          <source src="/static/videos/petsocial-demo.webm" type="video/webm">
+          Seu navegador não oferece suporte à reprodução deste vídeo.
+        </video>
+        <p class="video-note">Animação ilustrativa criada para apresentar a plataforma.</p>
+      </div>
+    </section>
+
     <section class="container pets-section" aria-labelledby="pets-title">
       <div class="section-heading">
         <h2 id="pets-title">Conheça alguns dos nossos pets</h2>
         <p>Cada encontro pode mudar duas vidas: a sua e a de um animal.</p>
       </div>
-      <div class="pet-grid">
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80" alt="Cachorro dourado sentado"><div class="pet-copy"><span class="tag">Cão · Jovem</span><h3>Mel</h3><p>Carinhosa, brincalhona e pronta para viver novas aventuras.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=600&q=80" alt="Cachorro correndo na praia"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Thor</h3><p>Cheio de energia e fã de caminhadas ao ar livre.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80&sat=-20" alt="Cachorro sorrindo"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Joca</h3><p>Companheiro fiel que adora receber carinho.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" alt="Filhote de cachorro"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Nina</h3><p>Pequena, curiosa e pronta para aprender.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80" alt="Cachorro pequeno olhando para a câmera"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Bento</h3><p>Um amigo doce que procura um lar tranquilo.</p></div></article>
-        <article class="pet-card"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=600&q=80" alt="Gato deitado em uma manta"><div class="pet-copy"><span class="tag">Gato · Adulto</span><h3>Luna</h3><p>Elegante, tranquila e apaixonada por colo.</p></div></article>
+      <div class="pet-controls">
+        <label class="sr-only" for="pet-search">Buscar pet pelo nome ou descrição</label>
+        <input id="pet-search" class="pet-search" type="search" placeholder="Buscar por nome ou descrição">
+        <div class="filter-list" role="group" aria-label="Filtrar pets">
+          <button class="filter-button" type="button" data-species="all" aria-pressed="true">Todos</button>
+          <button class="filter-button" type="button" data-species="dog" aria-pressed="false">Cães</button>
+          <button class="filter-button" type="button" data-species="cat" aria-pressed="false">Gatos</button>
+          <button class="filter-button" type="button" data-favorites aria-pressed="false">♡ Favoritos <span id="favorite-count">0</span></button>
+        </div>
+        <p id="pet-result-count" class="pet-result-count" role="status" aria-live="polite" aria-atomic="true">6 pets disponíveis</p>
+        <p class="pet-demo-note">Busca, filtros e favoritos são interativos nesta demonstração.</p>
+      </div>
+      <div id="pet-grid" class="pet-grid">
+        <article class="pet-card" data-pet-id="mel" data-species="dog"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80" alt="Cachorro dourado sentado"><div class="pet-copy"><span class="tag">Cão · Jovem</span><h3>Mel</h3><p>Carinhosa, brincalhona e pronta para viver novas aventuras.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <article class="pet-card" data-pet-id="thor" data-species="dog"><img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=600&q=80" alt="Cachorro correndo na praia"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Thor</h3><p>Cheio de energia e fã de caminhadas ao ar livre.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <article class="pet-card" data-pet-id="joca" data-species="dog"><img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80&sat=-20" alt="Cachorro sorrindo"><div class="pet-copy"><span class="tag">Cão · Adulto</span><h3>Joca</h3><p>Companheiro fiel que adora receber carinho.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <article class="pet-card" data-pet-id="nina" data-species="dog"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" alt="Filhote de cachorro"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Nina</h3><p>Pequena, curiosa e pronta para aprender.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <article class="pet-card" data-pet-id="bento" data-species="dog"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80" alt="Cachorro pequeno olhando para a câmera"><div class="pet-copy"><span class="tag">Cão · Filhote</span><h3>Bento</h3><p>Um amigo doce que procura um lar tranquilo.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <article class="pet-card" data-pet-id="luna" data-species="cat"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=600&q=80" alt="Gato deitado em uma manta"><div class="pet-copy"><span class="tag">Gato · Adulto</span><h3>Luna</h3><p>Elegante, tranquila e apaixonada por colo.</p><div class="pet-card-actions"><button class="favorite-button" type="button" aria-pressed="false">♡ Favoritar</button><button class="pet-details-button" type="button">Ver perfil</button></div></div></article>
+        <p id="empty-pets" class="empty-pets" hidden>Nenhum pet encontrado. Experimente mudar a busca ou os filtros.</p>
       </div>
     </section>
 
     <section class="how-it-works">
       <div class="container">
-        <div class="section-heading"><h2>Como funciona</h2><p>Um caminho simples para começar uma adoção responsável.</p></div>
+        <div class="section-heading"><h2 id="how-title">Como funciona</h2><p>Um caminho simples para começar uma adoção responsável.</p></div>
         <div class="steps">
           <article class="step"><div class="step-number">01</div><h3>Crie seu perfil</h3><p>Conte um pouco sobre sua rotina e o tipo de pet que deseja encontrar.</p></article>
           <article class="step"><div class="step-number">02</div><h3>Encontre seu match</h3><p>Use os filtros para explorar pets cadastrados por ONGs e protetores.</p></article>
@@ -132,6 +242,278 @@
       <div><h3>Ajude a causa</h3><a href="ongs.html">Fazer uma doação</a><a href="ongs.html">Seja voluntário</a></div>
     </div>
   </footer>
-  <script src="chat-widget.js"></script>
+  <dialog id="pet-dialog" class="pet-dialog" aria-labelledby="pet-dialog-title" aria-describedby="pet-dialog-description">
+    <button id="close-pet-dialog" class="pet-dialog-close" type="button" aria-label="Fechar perfil do pet">Fechar</button>
+    <div class="pet-dialog-content">
+      <img id="pet-dialog-image" src="" alt="">
+      <div>
+        <span id="pet-dialog-tag" class="tag"></span>
+        <h2 id="pet-dialog-title"></h2>
+        <p id="pet-dialog-description"></p>
+        <a class="button" href="index.html#loginPage">Quero conhecer</a>
+      </div>
+    </div>
+  </dialog>
+  <aside id="guided-tour" class="guided-tour" aria-labelledby="tour-title" hidden>
+    <div class="guided-tour-header">
+      <div>
+        <h2 id="tour-title">Tour interativo PetSocial</h2>
+        <p>Escolha um capítulo ou acompanhe a narração.</p>
+      </div>
+      <button id="close-tour" class="tour-close" type="button">Fechar</button>
+    </div>
+    <ol class="tour-chapters" aria-label="Capítulos do tour">
+      <li><button class="tour-chapter" type="button" data-tour-chapter="0">Visão geral</button></li>
+      <li><button class="tour-chapter" type="button" data-tour-chapter="1">Encontrar pets</button></li>
+      <li><button class="tour-chapter" type="button" data-tour-chapter="2">Como funciona</button></li>
+      <li><button class="tour-chapter" type="button" data-tour-chapter="3">Perguntas frequentes</button></li>
+    </ol>
+    <p id="tour-caption" class="tour-caption" aria-live="polite" aria-atomic="true"></p>
+    <p id="tour-voice-status" class="tour-voice-status"></p>
+    <div class="tour-controls" aria-label="Controles do tour">
+      <button id="tour-previous" type="button">Anterior</button>
+      <button id="tour-voice" class="button" type="button">Pausar narração</button>
+      <button id="tour-next" type="button">Próximo</button>
+    </div>
+  </aside>
+  <script>
+    const petCards = Array.from(document.querySelectorAll(".pet-card"))
+    const petSearch = document.getElementById("pet-search")
+    const petResultCount = document.getElementById("pet-result-count")
+    const emptyPets = document.getElementById("empty-pets")
+    const favoriteCount = document.getElementById("favorite-count")
+    const petDialog = document.getElementById("pet-dialog")
+    const tourPanel = document.getElementById("guided-tour")
+    const tourVoiceButton = document.getElementById("tour-voice")
+    const tourVoiceStatus = document.getElementById("tour-voice-status")
+    const tourChapters = Array.from(document.querySelectorAll("[data-tour-chapter]"))
+    const favoritePets = new Set()
+    let activeSpecies = "all"
+    let favoritesOnly = false
+    let activeTourChapter = -1
+    let tourIsPaused = false
+    let preferredPortugueseVoice = null
+    const tourContent = [
+      {
+        target: "hero-title",
+        text: "Bem-vindo ao PetSocial. Aqui, pessoas que querem adotar encontram animais, ONGs e protetores em um só lugar. Vamos conhecer a página.",
+      },
+      {
+        target: "pets-title",
+        text: "Nesta área você pode explorar os pets disponíveis. Pesquise pelo nome ou descrição, filtre por espécie, favorite os perfis e abra os detalhes de cada animal.",
+      },
+      {
+        target: "how-title",
+        text: "O processo é simples: crie seu perfil, encontre um pet compatível e converse com a pessoa responsável para conhecer os próximos passos da adoção.",
+      },
+      {
+        target: "faq-title",
+        text: "Nas perguntas frequentes você encontra respostas sobre a plataforma, adoção e formas de ajudar. Agora é só explorar o PetSocial no seu ritmo.",
+      },
+    ]
+
+    function normalizeSearch(value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    }
+
+    petCards.forEach(card => {
+      const name = card.querySelector("h3").textContent
+      card.querySelector(".favorite-button").setAttribute("aria-label", `Adicionar ${name} aos favoritos`)
+    })
+
+    function updatePets() {
+      const query = normalizeSearch(petSearch.value.trim())
+      let visibleCount = 0
+
+      petCards.forEach(card => {
+        const searchableText = normalizeSearch([
+          card.querySelector("h3").textContent,
+          card.querySelector(".tag").textContent,
+          card.querySelector(".pet-copy p").textContent,
+        ].join(" "))
+        const visible = (activeSpecies === "all" || card.dataset.species === activeSpecies)
+          && searchableText.includes(query)
+          && (!favoritesOnly || favoritePets.has(card.dataset.petId))
+        card.hidden = !visible
+        if (visible) visibleCount += 1
+      })
+
+      petResultCount.textContent = `${visibleCount} ${visibleCount === 1 ? "pet encontrado" : "pets encontrados"}`
+      emptyPets.hidden = visibleCount > 0
+      favoriteCount.textContent = favoritePets.size
+    }
+
+    document.querySelectorAll(".filter-button[data-species]").forEach(button => {
+      button.addEventListener("click", () => {
+        activeSpecies = button.dataset.species
+        favoritesOnly = false
+        document.querySelectorAll(".filter-button").forEach(filter => {
+          filter.setAttribute("aria-pressed", String(filter === button))
+        })
+        updatePets()
+      })
+    })
+
+    document.querySelector("[data-favorites]").addEventListener("click", event => {
+      favoritesOnly = !favoritesOnly
+      event.currentTarget.setAttribute("aria-pressed", String(favoritesOnly))
+      document.querySelectorAll(".filter-button[data-species]").forEach(filter => {
+        filter.setAttribute("aria-pressed", String(!favoritesOnly && filter.dataset.species === activeSpecies))
+      })
+      updatePets()
+    })
+
+    petSearch.addEventListener("input", updatePets)
+
+    document.getElementById("pet-grid").addEventListener("click", event => {
+      const card = event.target.closest(".pet-card")
+      if (!card) return
+
+      if (event.target.closest(".favorite-button")) {
+        const button = event.target.closest(".favorite-button")
+        const isFavorite = !favoritePets.has(card.dataset.petId)
+        if (isFavorite) favoritePets.add(card.dataset.petId)
+        else favoritePets.delete(card.dataset.petId)
+        button.setAttribute("aria-pressed", String(isFavorite))
+        button.textContent = isFavorite ? "♥ Salvo" : "♡ Favoritar"
+        button.setAttribute("aria-label", `${isFavorite ? "Remover" : "Adicionar"} ${card.querySelector("h3").textContent} ${isFavorite ? "dos" : "aos"} favoritos`)
+        updatePets()
+        return
+      }
+
+      if (!event.target.closest(".pet-details-button")) return
+      document.getElementById("pet-dialog-image").src = card.querySelector("img").src
+      document.getElementById("pet-dialog-image").alt = card.querySelector("img").alt
+      document.getElementById("pet-dialog-tag").textContent = card.querySelector(".tag").textContent
+      document.getElementById("pet-dialog-title").textContent = card.querySelector("h3").textContent
+      document.getElementById("pet-dialog-description").textContent = card.querySelector(".pet-copy p").textContent
+      petDialog.showModal()
+    })
+
+    document.getElementById("close-pet-dialog").addEventListener("click", () => petDialog.close())
+    petDialog.addEventListener("click", event => {
+      if (event.target === petDialog) petDialog.close()
+    })
+
+    function updateTourVoiceStatus(message) {
+      tourVoiceStatus.textContent = message
+    }
+
+    function choosePortugueseVoice() {
+      if (!("speechSynthesis" in window)) return
+      const voices = window.speechSynthesis.getVoices()
+      preferredPortugueseVoice = voices.find(voice => voice.lang.toLowerCase() === "pt-br")
+        || voices.find(voice => voice.lang.toLowerCase().startsWith("pt"))
+        || null
+      if (!preferredPortugueseVoice) {
+        updateTourVoiceStatus("Voz sintetizada disponível no navegador; a voz pode variar conforme o dispositivo.")
+      } else {
+        updateTourVoiceStatus(`Narração em português: ${preferredPortugueseVoice.name}.`)
+      }
+    }
+
+    function speakTourChapter(index) {
+      if (!("speechSynthesis" in window)) {
+        tourVoiceButton.disabled = true
+        tourVoiceButton.textContent = "Voz indisponível"
+        updateTourVoiceStatus("Este navegador não oferece narração por voz. O texto do tour continua disponível.")
+        return
+      }
+
+      window.speechSynthesis.cancel()
+      tourIsPaused = false
+      tourVoiceButton.textContent = "Pausar narração"
+      const utterance = new SpeechSynthesisUtterance(tourContent[index].text)
+      utterance.lang = preferredPortugueseVoice ? preferredPortugueseVoice.lang : "pt-BR"
+      utterance.rate = 0.96
+      if (preferredPortugueseVoice) utterance.voice = preferredPortugueseVoice
+      utterance.onend = () => {
+        if (tourPanel.hidden || activeTourChapter !== index) return
+        if (index < tourContent.length - 1) {
+          window.setTimeout(() => {
+            if (!tourPanel.hidden && activeTourChapter === index) showTourChapter(index + 1)
+          }, 350)
+        } else {
+          tourVoiceButton.textContent = "Ouvir novamente"
+          updateTourVoiceStatus("Tour concluído. Você pode escolher outro capítulo ou ouvir novamente.")
+        }
+      }
+      utterance.onerror = event => {
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+          updateTourVoiceStatus("Não foi possível iniciar a voz neste dispositivo. Leia o texto ou tente outro navegador.")
+        }
+      }
+      window.speechSynthesis.speak(utterance)
+    }
+
+    function showTourChapter(index) {
+      activeTourChapter = Math.max(0, Math.min(index, tourContent.length - 1))
+      const chapter = tourContent[activeTourChapter]
+      document.getElementById("tour-caption").textContent = chapter.text
+      tourChapters.forEach((button, buttonIndex) => {
+        if (buttonIndex === activeTourChapter) button.setAttribute("aria-current", "step")
+        else button.removeAttribute("aria-current")
+      })
+      document.querySelectorAll(".tour-highlight").forEach(element => element.classList.remove("tour-highlight"))
+      const target = document.getElementById(chapter.target)
+      const section = target.closest("section") || target
+      section.classList.add("tour-highlight")
+      section.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center",
+      })
+      speakTourChapter(activeTourChapter)
+    }
+
+    function closeTour() {
+      tourPanel.hidden = true
+      window.speechSynthesis?.cancel()
+      document.querySelectorAll(".tour-highlight").forEach(element => element.classList.remove("tour-highlight"))
+      document.getElementById("start-tour").focus()
+    }
+
+    document.getElementById("start-tour").addEventListener("click", () => {
+      tourPanel.hidden = false
+      showTourChapter(activeTourChapter < 0 ? 0 : activeTourChapter)
+      tourChapters[activeTourChapter].focus()
+    })
+    document.getElementById("close-tour").addEventListener("click", closeTour)
+    tourChapters.forEach(button => {
+      button.addEventListener("click", () => showTourChapter(Number(button.dataset.tourChapter)))
+    })
+    document.getElementById("tour-previous").addEventListener("click", () => {
+      showTourChapter(Math.max(0, activeTourChapter - 1))
+    })
+    document.getElementById("tour-next").addEventListener("click", () => {
+      showTourChapter(Math.min(tourContent.length - 1, activeTourChapter + 1))
+    })
+    tourVoiceButton.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return
+      if (tourIsPaused) {
+        window.speechSynthesis.resume()
+        tourIsPaused = false
+        tourVoiceButton.textContent = "Pausar narração"
+      } else if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause()
+        tourIsPaused = true
+        tourVoiceButton.textContent = "Continuar narração"
+      } else {
+        speakTourChapter(Math.max(0, activeTourChapter))
+      }
+    })
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !tourPanel.hidden) closeTour()
+    })
+    if ("speechSynthesis" in window) {
+      choosePortugueseVoice()
+      window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoice)
+    } else {
+      tourVoiceButton.disabled = true
+      tourVoiceButton.textContent = "Voz indisponível"
+      updateTourVoiceStatus("Este navegador não oferece narração por voz. O texto do tour continua disponível.")
+    }
+    updatePets()
+  </script>
+  <script src="/static/js/chat-widget.js"></script>
 </body>
 </html>
