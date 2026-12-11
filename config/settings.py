@@ -13,7 +13,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "127.0.0.1,localhost,petsocial-0oe5.onrender.com"
+        "127.0.0.1,localhost,petsocial-0oe5.onrender.com", "petsocial-1.onrender.com",
     ).split(",")
     if host.strip()
 ]
