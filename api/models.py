@@ -254,6 +254,7 @@ class Adocao(models.Model):
         APROVADA = "aprovada", "Aprovada"
         CONCLUIDA = "concluida", "Concluída"
         RECUSADA = "recusada", "Recusada"
+        CANCELADA = "cancelada", "Cancelada pelo solicitante"
 
     id_adocao = models.BigAutoField(primary_key=True)
     pet = models.ForeignKey(
@@ -279,6 +280,60 @@ class Adocao(models.Model):
     class Meta:
         db_table = "adocoes"
         ordering = ["-data_adocao", "-id_adocao"]
+
+
+class DenunciaAnuncio(models.Model):
+    class Motivo(models.TextChoices):
+        INFORMACOES_FALSAS = "informacoes_falsas", "Informações falsas"
+        CONTEUDO_INADEQUADO = "conteudo_inadequado", "Conteúdo inadequado"
+        POSSIVEL_GOLPE = "possivel_golpe", "Possível golpe"
+        DUPLICADO = "duplicado", "Anúncio duplicado"
+        OUTRO = "outro", "Outro"
+
+    class Status(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        RESOLVIDA = "resolvida", "Ação tomada"
+        DESCARTADA = "descartada", "Sem ação"
+
+    pet = models.ForeignKey(
+        Pet,
+        null=True,
+        blank=True,
+        related_name="denuncias",
+        on_delete=models.SET_NULL,
+    )
+    anuncio_titulo = models.CharField(max_length=100)
+    denunciante = models.ForeignKey(
+        Usuario,
+        related_name="denuncias_anuncios",
+        on_delete=models.CASCADE,
+    )
+    motivo = models.CharField(max_length=30, choices=Motivo.choices)
+    detalhes = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDENTE,
+    )
+    nota_revisao = models.CharField(max_length=1000, blank=True)
+    revisado_por = models.ForeignKey(
+        Usuario,
+        null=True,
+        blank=True,
+        related_name="denuncias_revisadas",
+        on_delete=models.SET_NULL,
+    )
+    criada_em = models.DateTimeField(default=timezone.now)
+    revisada_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "-criada_em", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["pet", "denunciante"],
+                name="uq_denuncia_pet_denunciante",
+            )
+        ]
 
 
 class Mensagem(models.Model):

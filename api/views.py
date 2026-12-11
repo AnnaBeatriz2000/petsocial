@@ -1,17 +1,25 @@
 import json
+import logging
+import smtplib
 import warnings
 from io import BytesIO
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
@@ -22,6 +30,7 @@ from .models import (
     Comentario,
     Curtida,
     CurtidaHistoria,
+    DenunciaAnuncio,
     HistoriaSucesso,
     ImagemPet,
     Mensagem,
@@ -35,6 +44,8 @@ from .models import (
 )
 from .validators import normalizar_cnpj, validar_cnpj
 
+
+logger = logging.getLogger(__name__)
 
 PAGE_NAMES = {
     "assistant",
@@ -313,6 +324,94 @@ def sign_out(request):
     return JsonResponse({"ok": True})
 
 
+@require_http_methods(["POST"])
+def request_password_reset(request):
+    payload = _body(request)
+    if payload is None:
+        return _error("Envie o e-mail da conta em JSON.")
+
+    email = str(payload.get("email", "")).strip().lower()
+    if email:
+        user = Usuario.objects.filter(email__iexact=email, is_active=True).first()
+        if user:
+            uid = urlsafe_base64_encode(str(user.pk).encode())
+            token = default_token_generator.make_token(user)
+            reset_path = "/?" + urlencode(
+                {"reset": "1", "uid": uid, "token": token}
+            )
+            reset_url = request.build_absolute_uri(reset_path)
+            try:
+                sent = send_mail(
+                    subject="Redefinição de senha do PetSocial",
+                    message=(
+                        f"Olá, {user.nome}.\n\n"
+                        "Recebemos um pedido para redefinir a senha da sua conta. "
+                        "Use o link abaixo em até "
+                        f"{settings.PASSWORD_RESET_TIMEOUT // 60} minutos:\n\n"
+                        f"{reset_url}\n\n"
+                        "Se você não pediu a redefinição, ignore esta mensagem."
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+                if sent != 1:
+                    logger.error(
+                        "Password reset email was not sent for user id %s.",
+                        user.pk,
+                    )
+            except (OSError, smtplib.SMTPException, ValueError):
+                logger.exception(
+                    "Could not send password reset email for user id %s.",
+                    user.pk,
+                )
+
+    return JsonResponse(
+        {
+            "message": (
+                "Se o e-mail estiver cadastrado, enviaremos um link para "
+                "redefinir a senha."
+            )
+        },
+        status=202,
+    )
+
+
+@require_http_methods(["POST"])
+def confirm_password_reset(request):
+    payload = _body(request)
+    if payload is None:
+        return _error("Envie os dados de redefinição em JSON.")
+
+    uid = str(payload.get("uid", "")).strip()
+    token = str(payload.get("token", "")).strip()
+    password = str(payload.get("password", ""))
+    if not uid or not token or not password:
+        return _error("O link ou a nova senha está incompleto.")
+
+    try:
+        user_id = int(force_str(urlsafe_base64_decode(uid)))
+    except (TypeError, ValueError, OverflowError):
+        return _error("O link de redefinição é inválido ou expirou.", 400)
+
+    with transaction.atomic():
+        user = (
+            Usuario.objects.select_for_update()
+            .filter(pk=user_id, is_active=True)
+            .first()
+        )
+        if not user or not default_token_generator.check_token(user, token):
+            return _error("O link de redefinição é inválido ou expirou.", 400)
+        try:
+            validate_password(password, user)
+        except ValidationError as error:
+            return _error(" ".join(error.messages))
+        user.set_password(password)
+        user.save(update_fields=["password"])
+
+    return JsonResponse({"message": "Sua senha foi redefinida com sucesso."})
+
+
 @require_http_methods(["GET", "POST"])
 def pets(request):
     if request.method == "GET":
@@ -496,6 +595,206 @@ def adoptions(request):
     return JsonResponse({"adoptions": [_adoption_data(request, record) for record in records]})
 
 
+@require_http_methods(["GET"])
+def my_adoptions(request):
+    if not request.user.is_authenticated:
+        return _error("Entre na sua conta para acompanhar suas solicitações.", 401)
+
+    records = (
+        Adocao.objects.select_related("pet", "adotante")
+        .filter(adotante=request.user)
+    )
+    return JsonResponse(
+        {"adoptions": [_adoption_data(request, record) for record in records]}
+    )
+
+
+@require_http_methods(["POST"])
+def cancel_adoption(request, adoption_id):
+    if not request.user.is_authenticated:
+        return _error("Entre na sua conta para cancelar uma solicitação.", 401)
+
+    with transaction.atomic():
+        adoption = get_object_or_404(
+            Adocao.objects.select_for_update().select_related("pet", "pet__usuario"),
+            pk=adoption_id,
+        )
+        if adoption.adotante_id != request.user.pk:
+            return _error("Somente quem enviou a solicitação pode cancelá-la.", 403)
+        if adoption.status != Adocao.Status.SOLICITADA:
+            return _error("Só é possível cancelar solicitações ainda pendentes.", 409)
+
+        adoption.status = Adocao.Status.CANCELADA
+        adoption.save(update_fields=["status"])
+        Notificacao.objects.create(
+            usuario=adoption.pet.usuario,
+            titulo="Solicitação de adoção cancelada",
+            mensagem=(
+                f"{request.user.nome} cancelou a solicitação para adotar "
+                f"{adoption.pet.nome}."
+            ),
+        )
+
+    return JsonResponse({"id": adoption.pk, "status": adoption.status})
+
+
+def _report_data(request, report):
+    image = report.pet.imagens.first() if report.pet_id else None
+    return {
+        "id": report.pk,
+        "petId": report.pet_id,
+        "petNome": report.anuncio_titulo,
+        "petDescricao": report.pet.descricao if report.pet_id else "",
+        "petFoto": (
+            request.build_absolute_uri(image.url_imagem.url)
+            if image and image.url_imagem
+            else ""
+        ),
+        "anunciante": report.pet.usuario.nome if report.pet_id else "",
+        "denunciante": report.denunciante.nome,
+        "denuncianteEmail": report.denunciante.email,
+        "motivo": report.get_motivo_display(),
+        "detalhes": report.detalhes,
+        "status": report.status,
+        "notaRevisao": report.nota_revisao,
+        "criadaEm": report.criada_em.isoformat(),
+    }
+
+
+@require_http_methods(["GET", "POST"])
+def reports(request):
+    if request.method == "GET":
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return _error("Somente a equipe pode consultar denúncias.", 403)
+        records = DenunciaAnuncio.objects.select_related(
+            "pet__usuario",
+            "denunciante",
+            "revisado_por",
+        )
+        return JsonResponse(
+            {"reports": [_report_data(request, item) for item in records]}
+        )
+
+    if not request.user.is_authenticated:
+        return _error("Entre na sua conta para denunciar um anúncio.", 401)
+    payload = _body(request)
+    if payload is None:
+        return _error("Envie os dados da denúncia em JSON.")
+    pet = get_object_or_404(Pet, pk=payload.get("pet_id"))
+    if pet.usuario_id == request.user.pk:
+        return _error("Você não pode denunciar seu próprio anúncio.")
+
+    reason = str(payload.get("motivo", ""))
+    details = str(payload.get("detalhes", "")).strip()
+    if reason not in DenunciaAnuncio.Motivo.values:
+        return _error("Selecione um motivo válido para a denúncia.")
+    if len(details) > 1000:
+        return _error("Os detalhes da denúncia devem ter até 1.000 caracteres.")
+    try:
+        with transaction.atomic():
+            report = DenunciaAnuncio.objects.create(
+                pet=pet,
+                anuncio_titulo=pet.nome,
+                denunciante=request.user,
+                motivo=reason,
+                detalhes=details,
+            )
+    except IntegrityError:
+        return _error("Você já denunciou este anúncio.", 409)
+    return JsonResponse({"id": report.pk, "status": report.status}, status=201)
+
+
+@require_http_methods(["PATCH"])
+def review_report(request, report_id):
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return _error("Somente a equipe pode revisar denúncias.", 403)
+    payload = _body(request)
+    if payload is None:
+        return _error("Envie a decisão da denúncia em JSON.")
+    status = str(payload.get("status", ""))
+    note = str(payload.get("nota_revisao", "")).strip()
+    if status not in {
+        DenunciaAnuncio.Status.RESOLVIDA,
+        DenunciaAnuncio.Status.DESCARTADA,
+    }:
+        return _error("Selecione uma decisão válida para a denúncia.")
+    if len(note) > 1000:
+        return _error("A nota de revisão deve ter até 1.000 caracteres.")
+
+    with transaction.atomic():
+        report = get_object_or_404(
+            DenunciaAnuncio.objects.select_for_update(),
+            pk=report_id,
+        )
+        if report.status != DenunciaAnuncio.Status.PENDENTE:
+            return _error("Esta denúncia já foi revisada.", 409)
+        report.status = status
+        report.nota_revisao = note
+        report.revisado_por = request.user
+        report.revisada_em = timezone.now()
+        report.save(
+            update_fields=[
+                "status",
+                "nota_revisao",
+                "revisado_por",
+                "revisada_em",
+            ]
+        )
+    report = DenunciaAnuncio.objects.select_related(
+        "pet__usuario",
+        "denunciante",
+    ).get(pk=report.pk)
+    return JsonResponse(_report_data(request, report))
+
+
+@require_http_methods(["GET"])
+def notifications(request):
+    if not request.user.is_authenticated:
+        return _error("Entre na sua conta para consultar notificações.", 401)
+
+    records = Notificacao.objects.filter(usuario=request.user)
+    unread_count = records.filter(lida=False).count()
+    return JsonResponse(
+        {
+            "notifications": [
+                {
+                    "id": item.pk,
+                    "titulo": item.titulo,
+                    "mensagem": item.mensagem,
+                    "lida": item.lida,
+                    "data": item.data_notificacao.isoformat(),
+                }
+                for item in records[:50]
+            ],
+            "unreadCount": unread_count,
+        }
+    )
+
+
+@require_http_methods(["POST"])
+def mark_notification_read(request, notification_id):
+    if not request.user.is_authenticated:
+        return _error("Entre na sua conta para atualizar notificações.", 401)
+    notification = get_object_or_404(
+        Notificacao,
+        pk=notification_id,
+        usuario=request.user,
+    )
+    if not notification.lida:
+        notification.lida = True
+        notification.save(update_fields=["lida"])
+    return JsonResponse(
+        {
+            "id": notification.pk,
+            "lida": notification.lida,
+            "unreadCount": Notificacao.objects.filter(
+                usuario=request.user,
+                lida=False,
+            ).count(),
+        }
+    )
+
+
 @require_http_methods(["POST"])
 def update_adoption(request, adoption_id):
     if not request.user.is_authenticated:
@@ -521,6 +820,7 @@ def update_adoption(request, adoption_id):
     if decision not in allowed:
         return _error("Decisão inválida.")
 
+    pending_adoptions = []
     with transaction.atomic():
         adoption = Adocao.objects.select_for_update().select_related("pet").get(pk=adoption_id)
         if adoption.status == Adocao.Status.RECUSADA:
@@ -544,11 +844,46 @@ def update_adoption(request, adoption_id):
                 return _error("A adoção precisa ser aprovada antes da conclusão.", 409)
             adoption.status = Adocao.Status.CONCLUIDA
             adoption.pet.status_adocao = Pet.StatusAdocao.ADOTADO
-            Adocao.objects.filter(pet=adoption.pet, status=Adocao.Status.SOLICITADA).update(
-                status=Adocao.Status.RECUSADA
+            pending_adoptions = list(
+                Adocao.objects.filter(
+                    pet=adoption.pet,
+                    status=Adocao.Status.SOLICITADA,
+                )
+                .exclude(pk=adoption.pk)
+                .select_related("adotante")
             )
+            for other in pending_adoptions:
+                other.status = Adocao.Status.RECUSADA
+                other.save(update_fields=["status"])
         adoption.pet.save(update_fields=["status_adocao"])
         adoption.save(update_fields=["status"])
+        notification_messages = {
+            Adocao.Status.APROVADA: (
+                "Solicitação de adoção aprovada",
+                f"Sua solicitação para adotar {adoption.pet.nome} foi aprovada.",
+            ),
+            Adocao.Status.RECUSADA: (
+                "Atualização da solicitação de adoção",
+                f"Sua solicitação para adotar {adoption.pet.nome} não foi aprovada.",
+            ),
+            Adocao.Status.CONCLUIDA: (
+                "Adoção concluída",
+                f"A adoção de {adoption.pet.nome} foi concluída. Parabéns pela nova família!",
+            ),
+        }
+        title, message = notification_messages[decision]
+        Notificacao.objects.create(
+            usuario=adoption.adotante,
+            titulo=title,
+            mensagem=message,
+        )
+        if decision == Adocao.Status.CONCLUIDA:
+            for other in pending_adoptions:
+                Notificacao.objects.create(
+                    usuario=other.adotante,
+                    titulo="Atualização da solicitação de adoção",
+                    mensagem=f"A adoção de {adoption.pet.nome} foi concluída com outra família.",
+                )
 
     return JsonResponse({"id": adoption.pk, "status": adoption.status})
 
@@ -561,6 +896,7 @@ def _message_data(message):
         "destinatarioId": message.destinatario_id,
         "texto": message.mensagem,
         "data": message.data_envio.isoformat(),
+        "lida": message.lida,
     }
 
 
@@ -582,7 +918,16 @@ def messages(request):
             .order_by("data_envio", "id_mensagem")
         )
         records.filter(destinatario=request.user, lida=False).update(lida=True)
-        return JsonResponse({"messages": [_message_data(item) for item in records]})
+        unread_count = Mensagem.objects.filter(
+            destinatario=request.user,
+            lida=False,
+        ).count()
+        return JsonResponse(
+            {
+                "messages": [_message_data(item) for item in records],
+                "unreadCount": unread_count,
+            }
+        )
 
     payload = _body(request)
     if payload is None:
@@ -614,6 +959,8 @@ def conversations(request):
         Q(remetente=request.user) | Q(destinatario=request.user)
     ).select_related("remetente", "destinatario")
     contacts = {}
+    unread_by_contact = {}
+    unread_count = 0
     for message in messages_for_user:
         other = (
             message.destinatario
@@ -621,6 +968,9 @@ def conversations(request):
             else message.remetente
         )
         contacts[other.pk] = other
+        if message.destinatario_id == request.user.pk and not message.lida:
+            unread_by_contact[other.pk] = unread_by_contact.get(other.pk, 0) + 1
+            unread_count += 1
     result = []
     for other in contacts.values():
         records = (
@@ -637,9 +987,10 @@ def conversations(request):
                 "outroId": other.pk,
                 "outroNome": other.nome,
                 "mensagens": [_message_data(item) for item in records],
+                "unreadCount": unread_by_contact.get(other.pk, 0),
             }
         )
-    return JsonResponse({"conversations": result})
+    return JsonResponse({"conversations": result, "unreadCount": unread_count})
 
 
 @require_http_methods(["PATCH"])

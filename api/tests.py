@@ -1,20 +1,28 @@
 import json
+from datetime import timedelta
 from io import BytesIO, StringIO
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command, CommandError
 from django.test import TestCase, override_settings
+from django.utils.http import urlsafe_base64_encode
+from django.utils import timezone
 from PIL import Image
 
 from .models import (
     Adocao,
     Curtida,
+    DenunciaAnuncio,
     ImagemPet,
     Mensagem,
+    Notificacao,
     Pet,
     Publicacao,
     StoryMoment,
@@ -80,6 +88,11 @@ class PetSocialApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "/api/session/")
         self.assertContains(response, "/static/js/api.js")
+        self.assertContains(response, "/api/password-reset/")
+        self.assertContains(response, 'id="minhasAdocoesPage"')
+        self.assertContains(response, "/api/my-adoptions/")
+        self.assertContains(response, 'id="notificationsPage"')
+        self.assertContains(response, "/api/notifications/")
         self.assertContains(self.client.get("/historias.html"), "/api/success-stories/")
         self.assertRedirects(
             self.client.get("/login.html?tipo=ong"),
@@ -104,6 +117,115 @@ class PetSocialApiTests(TestCase):
         self.assertTrue(user.check_password("StrongPass!834"))
         self.assertEqual(response.json()["user"]["id"], user.pk)
         self.assertEqual(self.client.get("/api/session/").json()["user"]["email"], user.email)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="PetSocial <noreply@example.com>",
+    )
+    def test_password_reset_link_is_private_single_use_and_updates_password(self):
+        user = self.user_model.objects.create_user(
+            email="user@example.com",
+            nome="Usuário",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+
+        known_response = self.json_post(
+            "/api/password-reset/",
+            {"email": "USER@example.com"},
+        )
+        unknown_response = self.json_post(
+            "/api/password-reset/",
+            {"email": "missing@example.com"},
+        )
+
+        self.assertEqual(known_response.status_code, 202)
+        self.assertEqual(unknown_response.status_code, 202)
+        self.assertEqual(known_response.json(), unknown_response.json())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [user.email])
+
+        reset_url = next(
+            part for part in mail.outbox[0].body.split() if part.startswith("http")
+        )
+        query = parse_qs(urlparse(reset_url).query)
+        reset_payload = {
+            "uid": query["uid"][0],
+            "token": query["token"][0],
+            "password": "AnotherStrong!923",
+        }
+        confirmation = self.json_post(
+            "/api/password-reset/confirm/",
+            reset_payload,
+        )
+
+        self.assertEqual(confirmation.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("AnotherStrong!923"))
+        self.assertEqual(
+            self.json_post(
+                "/api/password-reset/confirm/",
+                reset_payload,
+            ).status_code,
+            400,
+        )
+
+    def test_password_reset_rejects_malformed_and_weak_passwords(self):
+        user = self.user_model.objects.create_user(
+            email="user@example.com",
+            nome="Usuário",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        uid = urlsafe_base64_encode(str(user.pk).encode())
+        self.assertEqual(
+            self.json_post(
+                "/api/password-reset/confirm/",
+                {"uid": "not-base64", "token": "invalid", "password": "x"},
+            ).status_code,
+            400,
+        )
+        weak_password = self.json_post(
+            "/api/password-reset/confirm/",
+            {
+                "uid": uid,
+                "token": default_token_generator.make_token(user),
+                "password": "x",
+            },
+        )
+        self.assertEqual(weak_password.status_code, 400)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("StrongPass!834"))
+
+    def test_password_reset_rejects_expired_tokens(self):
+        user = self.user_model.objects.create_user(
+            email="user@example.com",
+            nome="Usuário",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        issued_at = timezone.now().replace(tzinfo=None)
+        with patch(
+            "django.contrib.auth.tokens.PasswordResetTokenGenerator._now",
+            return_value=issued_at,
+        ):
+            token = default_token_generator.make_token(user)
+        expired_at = issued_at + timedelta(hours=2)
+        with patch(
+            "django.contrib.auth.tokens.PasswordResetTokenGenerator._now",
+            return_value=expired_at,
+        ):
+            response = self.json_post(
+                "/api/password-reset/confirm/",
+                {
+                    "uid": urlsafe_base64_encode(str(user.pk).encode()),
+                    "token": token,
+                    "password": "AnotherStrong!923",
+                },
+            )
+        self.assertEqual(response.status_code, 400)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("StrongPass!834"))
 
     def test_ong_registration_requires_admin_approval_before_publishing(self):
         response = self.json_post(
@@ -565,6 +687,13 @@ class PetSocialApiTests(TestCase):
             especie="cao",
         )
         adoption = Adocao.objects.create(pet=pet, adotante=adopter)
+        other_adopter = self.user_model.objects.create_user(
+            email="other-adopter@example.com",
+            nome="Outro adotante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        other_request = Adocao.objects.create(pet=pet, adotante=other_adopter)
 
         self.client.force_login(tutor)
         approval = self.json_post(
@@ -576,6 +705,12 @@ class PetSocialApiTests(TestCase):
         pet.refresh_from_db()
         self.assertEqual(adoption.status, "aprovada")
         self.assertEqual(pet.status_adocao, "em-processo")
+        self.assertTrue(
+            Notificacao.objects.filter(
+                usuario=adopter,
+                titulo="Solicitação de adoção aprovada",
+            ).exists()
+        )
 
         completion = self.json_post(
             f"/api/adoptions/{adoption.pk}/",
@@ -586,6 +721,318 @@ class PetSocialApiTests(TestCase):
         pet.refresh_from_db()
         self.assertEqual(adoption.status, "concluida")
         self.assertEqual(pet.status_adocao, "adotado")
+        other_request.refresh_from_db()
+        self.assertEqual(other_request.status, Adocao.Status.RECUSADA)
+        self.assertTrue(
+            Notificacao.objects.filter(
+                usuario=adopter,
+                titulo="Adoção concluída",
+            ).exists()
+        )
+        self.assertTrue(
+            Notificacao.objects.filter(
+                usuario=other_adopter,
+                mensagem__contains="concluída com outra família",
+            ).exists()
+        )
+
+    def test_notifications_are_private_and_can_be_marked_read(self):
+        user = self.user_model.objects.create_user(
+            email="user@example.com",
+            nome="Usuário",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        other_user = self.user_model.objects.create_user(
+            email="other@example.com",
+            nome="Outra pessoa",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        notification = Notificacao.objects.create(
+            usuario=user,
+            titulo="Atualização",
+            mensagem="Sua solicitação mudou de status.",
+        )
+        other_notification = Notificacao.objects.create(
+            usuario=other_user,
+            titulo="Privada",
+            mensagem="Não deve aparecer para outra conta.",
+        )
+
+        self.assertEqual(self.client.get("/api/notifications/").status_code, 401)
+        self.client.force_login(user)
+        response = self.client.get("/api/notifications/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["unreadCount"], 1)
+        self.assertEqual(
+            [item["id"] for item in response.json()["notifications"]],
+            [notification.pk],
+        )
+        self.assertEqual(
+            self.client.post(f"/api/notifications/{other_notification.pk}/read/").status_code,
+            404,
+        )
+        mark_read = self.client.post(f"/api/notifications/{notification.pk}/read/")
+        self.assertEqual(mark_read.status_code, 200)
+        self.assertTrue(mark_read.json()["lida"])
+        self.assertEqual(mark_read.json()["unreadCount"], 0)
+        self.assertEqual(
+            self.client.get("/api/notifications/").json()["unreadCount"],
+            0,
+        )
+
+    def test_adopter_can_track_only_their_own_adoption_requests(self):
+        tutor = self.user_model.objects.create_user(
+            email="tutor@example.com",
+            nome="Tutor",
+            password="StrongPass!834",
+            tipo_usuario="tutor",
+        )
+        adopter = self.user_model.objects.create_user(
+            email="adopter@example.com",
+            nome="Adotante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        other_adopter = self.user_model.objects.create_user(
+            email="other-adopter@example.com",
+            nome="Outro adotante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        pet = Pet.objects.create(
+            usuario=tutor,
+            nome="Mel",
+            descricao="Carinhosa",
+            especie="cao",
+        )
+        own_request = Adocao.objects.create(pet=pet, adotante=adopter)
+        Adocao.objects.create(pet=pet, adotante=other_adopter)
+
+        self.assertEqual(self.client.get("/api/my-adoptions/").status_code, 401)
+        self.client.force_login(adopter)
+        response = self.client.get("/api/my-adoptions/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["id"] for item in response.json()["adoptions"]],
+            [own_request.pk],
+        )
+        self.assertEqual(response.json()["adoptions"][0]["petNome"], "Mel")
+        self.assertEqual(
+            self.client.get("/api/adoptions/").status_code,
+            403,
+        )
+        self.client.force_login(tutor)
+        approval = self.json_post(
+            f"/api/adoptions/{own_request.pk}/",
+            {"status": "aprovada"},
+        )
+        self.assertEqual(approval.status_code, 200)
+
+        self.client.force_login(adopter)
+        updated_response = self.client.get("/api/my-adoptions/")
+        self.assertEqual(
+            updated_response.json()["adoptions"][0]["status"],
+            "aprovada",
+        )
+
+    def test_adopter_can_cancel_only_their_pending_request(self):
+        tutor = self.user_model.objects.create_user(
+            email="tutor@example.com",
+            nome="Tutor",
+            password="StrongPass!834",
+            tipo_usuario="tutor",
+        )
+        adopter = self.user_model.objects.create_user(
+            email="adopter@example.com",
+            nome="Adotante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        other_adopter = self.user_model.objects.create_user(
+            email="other-adopter@example.com",
+            nome="Outro adotante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        pet = Pet.objects.create(
+            usuario=tutor,
+            nome="Mel",
+            descricao="Carinhosa",
+            especie="cao",
+        )
+        adoption = Adocao.objects.create(pet=pet, adotante=adopter)
+        endpoint = f"/api/adoptions/{adoption.pk}/cancel/"
+
+        self.assertEqual(self.client.post(endpoint).status_code, 401)
+        self.client.force_login(other_adopter)
+        self.assertEqual(self.client.post(endpoint).status_code, 403)
+        self.client.force_login(tutor)
+        self.assertEqual(self.client.post(endpoint).status_code, 403)
+
+        self.client.force_login(adopter)
+        response = self.client.post(endpoint)
+        self.assertEqual(response.status_code, 200)
+        adoption.refresh_from_db()
+        pet.refresh_from_db()
+        self.assertEqual(adoption.status, Adocao.Status.CANCELADA)
+        self.assertEqual(pet.status_adocao, Pet.StatusAdocao.DISPONIVEL)
+        self.assertTrue(
+            Notificacao.objects.filter(
+                usuario=tutor,
+                titulo="Solicitação de adoção cancelada",
+            ).exists()
+        )
+        self.assertEqual(self.client.post(endpoint).status_code, 409)
+        tracked = self.client.get("/api/my-adoptions/").json()["adoptions"]
+        self.assertEqual(tracked[0]["status"], Adocao.Status.CANCELADA)
+
+    def test_message_unread_counts_are_private_and_read_on_open(self):
+        user = self.user_model.objects.create_user(
+            email="user@example.com",
+            nome="Usuário",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        first_contact = self.user_model.objects.create_user(
+            email="first@example.com",
+            nome="Primeiro contato",
+            password="StrongPass!834",
+            tipo_usuario="tutor",
+        )
+        second_contact = self.user_model.objects.create_user(
+            email="second@example.com",
+            nome="Segundo contato",
+            password="StrongPass!834",
+            tipo_usuario="tutor",
+        )
+        first_message = Mensagem.objects.create(
+            remetente=first_contact,
+            destinatario=user,
+            mensagem="Mensagem não lida",
+        )
+        Mensagem.objects.create(
+            remetente=second_contact,
+            destinatario=user,
+            mensagem="Outra mensagem não lida",
+        )
+
+        self.assertEqual(self.client.get("/api/conversations/").status_code, 401)
+        self.client.force_login(user)
+        conversations = self.client.get("/api/conversations/").json()
+        self.assertEqual(conversations["unreadCount"], 2)
+        unread_by_contact = {
+            conversation["outroId"]: conversation["unreadCount"]
+            for conversation in conversations["conversations"]
+        }
+        self.assertEqual(unread_by_contact[first_contact.pk], 1)
+        self.assertEqual(unread_by_contact[second_contact.pk], 1)
+
+        opened = self.client.get(
+            "/api/messages/",
+            {"with": first_contact.pk},
+        ).json()
+        self.assertEqual(opened["unreadCount"], 1)
+        self.assertEqual(len(opened["messages"]), 1)
+        self.assertTrue(opened["messages"][0]["lida"])
+        first_message.refresh_from_db()
+        self.assertTrue(first_message.lida)
+        self.assertEqual(
+            self.client.get("/api/conversations/").json()["unreadCount"],
+            1,
+        )
+
+    def test_listing_reports_are_private_and_staff_can_review_them(self):
+        tutor = self.user_model.objects.create_user(
+            email="tutor@example.com",
+            nome="Tutor",
+            password="StrongPass!834",
+            tipo_usuario="tutor",
+        )
+        reporter = self.user_model.objects.create_user(
+            email="reporter@example.com",
+            nome="Denunciante",
+            password="StrongPass!834",
+            tipo_usuario="adotante",
+        )
+        staff = self.user_model.objects.create_user(
+            email="staff@example.com",
+            nome="Moderadora",
+            password="StrongPass!834",
+            tipo_usuario="ong",
+            is_staff=True,
+        )
+        pet = Pet.objects.create(
+            usuario=tutor,
+            nome="Mel",
+            descricao="Anúncio de teste",
+            especie="cao",
+        )
+        report_payload = {
+            "pet_id": pet.pk,
+            "motivo": DenunciaAnuncio.Motivo.POSSIVEL_GOLPE,
+            "detalhes": "O anúncio pede pagamento antecipado.",
+        }
+
+        self.assertEqual(
+            self.json_post("/api/reports/", report_payload).status_code,
+            401,
+        )
+        self.client.force_login(tutor)
+        self.assertEqual(
+            self.json_post("/api/reports/", report_payload).status_code,
+            400,
+        )
+        self.client.force_login(reporter)
+        created = self.json_post("/api/reports/", report_payload)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(
+            self.json_post("/api/reports/", report_payload).status_code,
+            409,
+        )
+        report = DenunciaAnuncio.objects.get(pk=created.json()["id"])
+        self.assertEqual(report.status, DenunciaAnuncio.Status.PENDENTE)
+        self.assertEqual(self.client.get("/api/reports/").status_code, 403)
+        self.assertEqual(
+            self.client.patch(
+                f"/api/reports/{report.pk}/",
+                data=json.dumps({"status": DenunciaAnuncio.Status.RESOLVIDA}),
+                content_type="application/json",
+            ).status_code,
+            403,
+        )
+
+        self.client.force_login(staff)
+        queue = self.client.get("/api/reports/").json()["reports"]
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(queue[0]["petNome"], "Mel")
+        self.assertEqual(queue[0]["denuncianteEmail"], reporter.email)
+        reviewed = self.client.patch(
+            f"/api/reports/{report.pk}/",
+            data=json.dumps(
+                {
+                    "status": DenunciaAnuncio.Status.RESOLVIDA,
+                    "nota_revisao": "Anúncio removido para análise.",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(reviewed.status_code, 200)
+        report.refresh_from_db()
+        self.assertEqual(report.status, DenunciaAnuncio.Status.RESOLVIDA)
+        self.assertEqual(report.revisado_por, staff)
+        self.assertIsNotNone(report.revisada_em)
+        self.assertEqual(
+            self.client.patch(
+                f"/api/reports/{report.pk}/",
+                data=json.dumps({"status": DenunciaAnuncio.Status.DESCARTADA}),
+                content_type="application/json",
+            ).status_code,
+            409,
+        )
 
     def test_adoption_decision_requires_the_responsible_tutor(self):
         tutor = self.user_model.objects.create_user(
@@ -648,6 +1095,12 @@ class PetSocialApiTests(TestCase):
             {"status": "recusada"},
         )
         self.assertEqual(refused.status_code, 200)
+        self.assertTrue(
+            Notificacao.objects.filter(
+                usuario=adopter,
+                titulo="Atualização da solicitação de adoção",
+            ).exists()
+        )
 
         changed = self.json_post(
             f"/api/adoptions/{adoption.pk}/",

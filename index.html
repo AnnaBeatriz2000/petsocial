@@ -487,6 +487,10 @@ body { transition: all 0.3s ease }
       🐾 Feed
     </button>
 
+    <button onclick="abrirDesafioMatch()" class="block w-full text-left hover:text-pink-500">
+      ✨ Desafio do Match
+    </button>
+
     <button onclick="abrirVideos()" class="block w-full text-left hover:text-pink-500">
       ▶️ Vídeos
     </button>
@@ -496,8 +500,23 @@ body { transition: all 0.3s ease }
     📋 Meus Pets
 </button>
 
-    <button onclick="abrirChat()" class="block w-full text-left hover:text-pink-500">
-      💬 Mensagens
+    <button id="myAdoptionsMenuItem" onclick="abrirMinhasAdocoes()"
+            class="hidden block w-full text-left hover:text-pink-500">
+      🐾 Minhas adoções
+    </button>
+
+    <button id="notificationsMenuItem" onclick="abrirNotificacoes()"
+            class="hidden block w-full text-left hover:text-pink-500">
+      🔔 Notificações <span id="notificationUnreadCount" class="hidden rounded-full bg-pink-600 px-2 py-0.5 text-xs font-bold text-white" role="status" aria-live="polite">0</span>
+    </button>
+
+    <button id="messagesMenuItem" onclick="abrirChat()" class="block w-full text-left hover:text-pink-500">
+      💬 Mensagens <span id="messageUnreadCount" class="hidden rounded-full bg-pink-600 px-2 py-0.5 text-xs font-bold text-white" role="status" aria-live="polite">0</span>
+    </button>
+
+    <button id="reportsMenuItem" onclick="abrirPainelDenuncias()"
+            class="hidden block w-full text-left hover:text-pink-500">
+      🛡️ Revisar denúncias
     </button>
 
     <button onclick="toggleFiltros()" class="block w-full text-left hover:text-pink-500">
@@ -892,21 +911,29 @@ body { transition: all 0.3s ease }
   <div id="recuperacaoPage" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-6">
     <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-slate-700 text-xl">Recuperar senha</h3>
+        <h3 id="passwordResetTitle" class="font-bold text-slate-700 text-xl">Recuperar senha</h3>
         <button onclick="fecharRecuperacao()" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-4">Informe o e-mail cadastrado para receber um código de recuperação.</p>
-      <input id="emailRecuperacao" type="email" placeholder="Seu e-mail" class="input mb-2">
-      <button onclick="enviarCodigoRecuperacao()" class="bg-pink-500 hover:bg-pink-600 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm mb-2">
-        Enviar código por e-mail
-      </button>
+      <p id="passwordResetIntro" class="text-xs text-slate-500 mb-4">Informe o e-mail cadastrado. Se a conta existir, enviaremos um link seguro para redefinir a senha.</p>
+      <div id="passwordResetRequest">
+        <label for="emailRecuperacao" class="sr-only">E-mail cadastrado</label>
+        <input id="emailRecuperacao" type="email" autocomplete="email" placeholder="Seu e-mail" class="input mb-2">
+        <button id="requestPasswordResetButton" onclick="enviarCodigoRecuperacao()" class="bg-pink-500 hover:bg-pink-600 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm mb-2">
+          Enviar link por e-mail
+        </button>
+      </div>
       <div id="codigoRecuperacaoBox" class="hidden mt-3">
-        <input id="codigoRecuperacao" inputmode="numeric" maxlength="6" placeholder="Código recebido" class="input mb-2">
-        <input id="novaSenha" type="password" placeholder="Nova senha" class="input mb-2">
-        <button onclick="redefinirSenha()" class="bg-slate-700 hover:bg-slate-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
+        <input id="resetUid" type="hidden">
+        <input id="resetToken" type="hidden">
+        <label for="novaSenha" class="sr-only">Nova senha</label>
+        <input id="novaSenha" type="password" autocomplete="new-password" placeholder="Nova senha" class="input mb-2">
+        <label for="confirmarNovaSenha" class="sr-only">Confirme a nova senha</label>
+        <input id="confirmarNovaSenha" type="password" autocomplete="new-password" placeholder="Confirme a nova senha" class="input mb-2">
+        <button id="confirmPasswordResetButton" onclick="redefinirSenha()" class="bg-slate-700 hover:bg-slate-800 font-bold text-white w-full p-3 rounded-xl transition-colors text-sm">
           Redefinir senha
         </button>
       </div>
+      <p id="passwordResetStatus" class="mt-3 text-sm text-slate-600" role="status" aria-live="polite"></p>
     </div>
   </div>
 
@@ -1022,6 +1049,51 @@ body { transition: all 0.3s ease }
     </div>
     <div id="feed" class="feed-grid"></div>
     </div>
+
+    <div id="matchChallengePage" class="hidden">
+      <section class="overflow-hidden rounded-3xl border border-pink-200 bg-white shadow-xl">
+        <div class="bg-gradient-to-r from-pink-500 to-rose-400 p-6 text-white sm:p-8">
+          <p class="mb-2 text-sm font-bold uppercase tracking-widest text-pink-100">Uma escolha da plateia</p>
+          <h2 class="text-3xl font-extrabold">✨ Desafio do Match</h2>
+          <p class="mt-2 max-w-2xl text-sm text-pink-50 sm:text-base">
+            A plateia escolhe o perfil. O PetSocial encontra anúncios disponíveis com essas características.
+          </p>
+        </div>
+        <div class="space-y-6 p-5 sm:p-8">
+          <div class="grid gap-5 md:grid-cols-3">
+            <fieldset>
+              <legend class="mb-2 text-sm font-bold text-slate-800">1. Qual companhia vocês procuram?</legend>
+              <div id="matchSpeciesOptions" class="flex flex-wrap gap-2"></div>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 text-sm font-bold text-slate-800">2. Qual porte combina?</legend>
+              <div id="matchSizeOptions" class="flex flex-wrap gap-2"></div>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 text-sm font-bold text-slate-800">3. Filhote ou adulto?</legend>
+              <div id="matchAgeOptions" class="flex flex-wrap gap-2"></div>
+            </fieldset>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="revelarMatches()" class="rounded-xl bg-pink-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-pink-700">
+              🐾 Revelar os matches
+            </button>
+            <button onclick="reiniciarDesafioMatch()" class="rounded-xl border border-pink-200 px-5 py-3 font-bold text-pink-700 transition hover:bg-pink-50">
+              Recomeçar votação
+            </button>
+            <button onclick="showPage('feedPage')" class="rounded-xl px-5 py-3 font-bold text-slate-600 transition hover:bg-slate-100">
+              Voltar ao feed
+            </button>
+          </div>
+          <div id="matchResults" aria-live="polite">
+            <p class="rounded-2xl bg-pink-50 p-5 text-sm text-slate-600">
+              Votem nas características acima e revelem os pets que combinam com a escolha da plateia!
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <div id="chatPage" class="hidden">
       <div class="bg-white p-4 rounded-xl shadow border">
         <h3 id="tituloChat" class="font-bold text-slate-700 text-sm mb-3">💬 Mensagens de Adoção</h3>
@@ -1078,6 +1150,61 @@ body { transition: all 0.3s ease }
     </div>
 </div>
 
+<div id="minhasAdocoesPage" class="hidden">
+  <section class="rounded-3xl border border-pink-200 bg-white p-6 shadow-xl">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-pink-500">🐾 Minhas adoções</h2>
+        <p class="mt-1 text-sm text-slate-600">Acompanhe as solicitações que você enviou.</p>
+      </div>
+      <button onclick="showPage('feedPage')" class="rounded-xl border border-pink-200 px-4 py-2 text-sm font-bold text-pink-700 hover:bg-pink-50">
+        Voltar ao feed
+      </button>
+    </div>
+    <div id="minhasAdocoesLista" class="grid gap-4 md:grid-cols-2" aria-live="polite"></div>
+  </section>
+</div>
+
+<div id="notificationsPage" class="hidden">
+  <section class="rounded-3xl border border-pink-200 bg-white p-6 shadow-xl">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-pink-500">🔔 Notificações</h2>
+        <p class="mt-1 text-sm text-slate-600">Atualizações sobre mensagens e solicitações de adoção.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="abrirNotificacoes()" class="rounded-xl border border-pink-200 px-4 py-2 text-sm font-bold text-pink-700 hover:bg-pink-50">
+          Atualizar
+        </button>
+        <button onclick="showPage('feedPage')" class="rounded-xl border border-pink-200 px-4 py-2 text-sm font-bold text-pink-700 hover:bg-pink-50">
+          Voltar ao feed
+        </button>
+      </div>
+    </div>
+    <div id="notificationsList" class="grid gap-3" aria-live="polite"></div>
+  </section>
+</div>
+
+<div id="reportsPage" class="hidden">
+  <section class="rounded-3xl border border-pink-200 bg-white p-6 shadow-xl">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-pink-500">🛡️ Revisão de denúncias</h2>
+        <p class="mt-1 text-sm text-slate-600">Analise os anúncios sinalizados pela comunidade.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="abrirPainelDenuncias()" class="rounded-xl border border-pink-200 px-4 py-2 text-sm font-bold text-pink-700 hover:bg-pink-50">
+          Atualizar
+        </button>
+        <button onclick="showPage('feedPage')" class="rounded-xl border border-pink-200 px-4 py-2 text-sm font-bold text-pink-700 hover:bg-pink-50">
+          Voltar ao feed
+        </button>
+      </div>
+    </div>
+    <div id="reportsList" class="grid gap-3" aria-live="polite"></div>
+  </section>
+</div>
+
 
 <footer class="mt-10 pb-8">
   <div class="mx-auto max-w-4xl rounded-full bg-white/90 shadow-lg border border-pink-100 px-3 py-2">
@@ -1096,6 +1223,9 @@ body { transition: all 0.3s ease }
 
 let usuario = null
 let isAdmin = false
+let myAdoptions = []
+let notifications = []
+let reports = []
 const usuarioPodeGerenciarPets = user => user && (
   user.tipo === "tutor" || (user.tipo === "ong" && user.ong_aprovada)
 )
@@ -1147,6 +1277,7 @@ function atualizarCamposOngPerfil(){
 }
 
 let posts = []
+let matchPreferences = { especie: "", porte: "", idade: "" }
 let stories = []
 let videos = []
 let chats = []
@@ -1155,6 +1286,8 @@ let feedCarregado = false
 let carregandoFeed = false
 let chatDrafts = {}
 let conversaAtual = null
+let chatRefreshTimer = null
+let chatRefreshAtivo = false
 
 let filtroIdade = 'Todos'
 let filtroPorte = 'Todos'
@@ -1252,20 +1385,32 @@ async function carregar(){
 
   try {
     const canManageAdoptions = usuarioPodeGerenciarPets(usuario)
-    const [petsData, storiesData, videosData, conversationsData, adoptionsData] = await Promise.all([
+    const [petsData, storiesData, videosData, conversationsData, adoptionsData, myAdoptionsData, notificationsData] = await Promise.all([
       apiRequest("/api/pets/"),
       apiRequest("/api/pet-stories/"),
       apiRequest("/api/videos/"),
-      apiRequest("/api/conversations/"),
+      usuario
+        ? apiRequest("/api/conversations/")
+        : Promise.resolve({ conversations: [], unreadCount: 0 }),
       canManageAdoptions
         ? apiRequest("/api/adoptions/")
-        : Promise.resolve({ adoptions: [] })
+        : Promise.resolve({ adoptions: [] }),
+      usuario
+        ? apiRequest("/api/my-adoptions/")
+        : Promise.resolve({ adoptions: [] }),
+      usuario
+        ? apiRequest("/api/notifications/")
+        : Promise.resolve({ notifications: [], unreadCount: 0 })
     ]);
     posts = petsData.pets;
     stories = storiesData.stories;
     videos = videosData.videos;
     chats = conversationsData.conversations;
+    updateMessageUnreadCount(conversationsData.unreadCount);
     adoptions = adoptionsData.adoptions;
+    myAdoptions = myAdoptionsData.adoptions;
+    notifications = notificationsData.notifications;
+    updateNotificationUnreadCount(notificationsData.unreadCount);
     feedCarregado = true
 
     render();
@@ -1593,6 +1738,12 @@ async function criarContaNoServidor(){
 
 function abrirRecuperacao(){
   document.getElementById("recuperacaoPage").classList.remove("hidden")
+  document.getElementById("passwordResetRequest").classList.remove("hidden")
+  document.getElementById("codigoRecuperacaoBox").classList.add("hidden")
+  document.getElementById("passwordResetTitle").textContent = "Recuperar senha"
+  document.getElementById("passwordResetIntro").textContent =
+    "Informe o e-mail cadastrado. Se a conta existir, enviaremos um link seguro para redefinir a senha."
+  document.getElementById("passwordResetStatus").textContent = ""
 }
 
 function fecharRecuperacao(){
@@ -1600,12 +1751,72 @@ function fecharRecuperacao(){
   document.getElementById("codigoRecuperacaoBox").classList.add("hidden")
 }
 
-function enviarCodigoRecuperacao(){
-  alert("A recuperação de senha por e-mail ainda não está configurada.")
+function abrirFormularioRedefinicao(uid, token){
+  abrirRecuperacao()
+  document.getElementById("passwordResetRequest").classList.add("hidden")
+  document.getElementById("codigoRecuperacaoBox").classList.remove("hidden")
+  document.getElementById("passwordResetTitle").textContent = "Criar nova senha"
+  document.getElementById("passwordResetIntro").textContent =
+    "Escolha uma senha segura. Este link só pode ser usado uma vez e expira após um período limitado."
+  document.getElementById("resetUid").value = uid
+  document.getElementById("resetToken").value = token
 }
 
-function redefinirSenha(){
-  alert("A recuperação de senha por e-mail ainda não está configurada.")
+async function enviarCodigoRecuperacao(){
+  const email = document.getElementById("emailRecuperacao").value.trim()
+  const status = document.getElementById("passwordResetStatus")
+  const button = document.getElementById("requestPasswordResetButton")
+  if(!email){
+    status.textContent = "Informe seu e-mail."
+    return
+  }
+
+  button.disabled = true
+  status.textContent = "Enviando solicitação..."
+  try {
+    const data = await apiRequest("/api/password-reset/", {
+      method: "POST",
+      body: { email }
+    })
+    status.textContent = data.message
+  } catch(error) {
+    status.textContent = error.message
+  } finally {
+    button.disabled = false
+  }
+}
+
+async function redefinirSenha(){
+  const password = document.getElementById("novaSenha").value
+  const confirmation = document.getElementById("confirmarNovaSenha").value
+  const status = document.getElementById("passwordResetStatus")
+  const button = document.getElementById("confirmPasswordResetButton")
+  if(password !== confirmation){
+    status.textContent = "As senhas não coincidem."
+    return
+  }
+
+  button.disabled = true
+  status.textContent = "Atualizando senha..."
+  try {
+    const data = await apiRequest("/api/password-reset/confirm/", {
+      method: "POST",
+      body: {
+        uid: document.getElementById("resetUid").value,
+        token: document.getElementById("resetToken").value,
+        password
+      }
+    })
+    window.history.replaceState({}, "", window.location.pathname)
+    document.getElementById("codigoRecuperacaoBox").classList.add("hidden")
+    document.getElementById("passwordResetTitle").textContent = "Senha atualizada"
+    document.getElementById("passwordResetIntro").textContent = data.message
+    status.textContent = "Agora você já pode entrar com sua nova senha."
+  } catch(error) {
+    status.textContent = error.message
+  } finally {
+    button.disabled = false
+  }
 }
 
 function loginAdmin(){
@@ -1658,6 +1869,9 @@ async function iniciar(){
   const podePublicar = usuarioPodeGerenciarPets(usuario)
   cadastroPetBox.classList.toggle("hidden", !podePublicar)
   document.getElementById("videoUploadBox").classList.toggle("hidden", !podePublicar)
+  document.getElementById("myAdoptionsMenuItem").classList.toggle("hidden", !usuario)
+  document.getElementById("notificationsMenuItem").classList.toggle("hidden", !usuario)
+  document.getElementById("reportsMenuItem").classList.toggle("hidden", !isAdmin)
 
   showPage('feedPage');
   await carregar();
@@ -1779,7 +1993,7 @@ function renderFeed(){
         : "Disponível"
 
     html += `
-<article class="pet-card">
+<article id="pet-card-${p.id}" class="pet-card" tabindex="-1">
   <div class="pet-card-image">
     <img src="${escapeHtml(p.foto)}" alt="Foto de ${nomePet}">
     <span class="pet-status ${statusClass}">${statusLabel}</span>
@@ -1821,6 +2035,9 @@ function renderFeed(){
       ` : !isOwnPet && isAdmin ? `
         <button onclick="excluirPost(${p.id})" class="pet-action bg-red-500 text-white">Excluir post</button>
       ` : ""}
+      ${usuario && !isOwnPet ? `
+        <button onclick="denunciarAnuncio(${p.id})" class="pet-action pet-action-secondary col-span-2">🚩 Denunciar anúncio</button>
+      ` : ""}
     </div>
   </div>
 </article>
@@ -1829,6 +2046,179 @@ function renderFeed(){
   })
 
   f.innerHTML = html
+}
+
+function abrirDesafioMatch() {
+  showPage("matchChallengePage")
+  renderOpcoesDesafioMatch()
+  toggleSidebar()
+}
+
+function renderOpcoesDesafioMatch() {
+  const groups = [
+    {
+      key: "especie",
+      id: "matchSpeciesOptions",
+      options: [
+        ["", "Surpreendam-me"],
+        ["cao", "Cachorro"],
+        ["gato", "Gato"],
+        ["outro", "Outro"],
+      ],
+    },
+    {
+      key: "porte",
+      id: "matchSizeOptions",
+      options: [
+        ["", "Qualquer porte"],
+        ["Pequeno", "Pequeno"],
+        ["Médio", "Médio"],
+        ["Grande", "Grande"],
+      ],
+    },
+    {
+      key: "idade",
+      id: "matchAgeOptions",
+      options: [
+        ["", "Qualquer idade"],
+        ["Filhote", "Filhote"],
+        ["Adulto", "Adulto"],
+      ],
+    },
+  ]
+
+  groups.forEach(group => {
+    document.getElementById(group.id).innerHTML = group.options.map(
+      ([value, label]) => {
+        const selected = matchPreferences[group.key] === value
+        return `
+          <button type="button" aria-pressed="${selected}"
+            onclick="escolherCriterioMatch('${group.key}', '${value}')"
+            class="rounded-full border px-3 py-2 text-sm font-semibold transition ${
+              selected
+                ? "border-pink-600 bg-pink-600 text-white"
+                : "border-pink-200 bg-white text-slate-700 hover:bg-pink-50"
+            }">
+            ${label}
+          </button>
+        `
+      }
+    ).join("")
+  })
+}
+
+function escolherCriterioMatch(criterion, value) {
+  if(!Object.prototype.hasOwnProperty.call(matchPreferences, criterion)) return
+  matchPreferences[criterion] = value
+  const results = document.getElementById("matchResults")
+  renderOpcoesDesafioMatch()
+  results.innerHTML = `
+    <p class="rounded-2xl bg-pink-50 p-5 text-sm text-slate-600">
+      Mais uma escolha registrada! Quando a plateia decidir, revele os matches.
+    </p>
+  `
+}
+
+function revelarMatches() {
+  const speciesLabels = { cao: "cachorros", gato: "gatos", outro: "outros pets" }
+  const selectedCriteria = [
+    matchPreferences.especie
+      ? speciesLabels[matchPreferences.especie]
+      : "qualquer espécie",
+    matchPreferences.porte
+      ? `porte ${matchPreferences.porte.toLocaleLowerCase("pt-BR")}`
+      : "qualquer porte",
+    matchPreferences.idade
+      ? matchPreferences.idade.toLocaleLowerCase("pt-BR")
+      : "qualquer idade",
+  ]
+  const matches = posts.filter(pet =>
+    (!usuario || pet.tutorId !== usuario.id) &&
+    !pet.adotado &&
+    (pet.statusAdocao || "disponivel") === "disponivel" &&
+    (!matchPreferences.especie || pet.especie === matchPreferences.especie) &&
+    (!matchPreferences.porte || pet.porte === matchPreferences.porte) &&
+    (!matchPreferences.idade || pet.idade === matchPreferences.idade)
+  )
+
+  const results = document.getElementById("matchResults")
+  if(!matches.length) {
+    results.innerHTML = `
+      <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+        <h3 class="font-bold text-amber-900">Ainda não encontramos esse perfil no feed.</h3>
+        <p class="mt-1 text-sm text-amber-800">
+          A plateia escolheu ${selectedCriteria.map(escapeHtml).join(", ")}.
+          Vamos tentar de novo com uma característica diferente?
+        </p>
+      </div>
+    `
+    return
+  }
+
+  results.innerHTML = `
+    <div class="mb-4 rounded-2xl bg-emerald-50 p-5">
+      <p class="text-sm font-bold uppercase tracking-wide text-emerald-800">Match encontrado!</p>
+      <h3 class="mt-1 text-xl font-extrabold text-slate-800">
+        ${matches.length} ${matches.length === 1 ? "pet segue" : "pets seguem"} os critérios da plateia
+      </h3>
+      <p class="mt-1 text-sm text-slate-600">
+        ${selectedCriteria.map(escapeHtml).join(" · ")}
+      </p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      ${matches.map(pet => `
+        <article class="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+          ${pet.foto
+            ? `<img src="${escapeHtml(pet.foto)}" alt="Foto de ${escapeHtml(pet.nome)}" class="h-44 w-full bg-pink-50 object-cover">`
+            : `<div class="flex h-44 flex-col items-center justify-center gap-2 bg-gradient-to-br from-pink-50 to-rose-100 text-pink-500" role="img" aria-label="Foto de ${escapeHtml(pet.nome)} não disponível">
+                <span class="text-6xl" aria-hidden="true">${pet.especie === "gato" ? "🐱" : "🐾"}</span>
+                <span class="text-xs font-semibold">Conheça ${escapeHtml(pet.nome)}</span>
+              </div>`
+          }
+          <div class="p-4">
+            <h4 class="text-lg font-extrabold text-slate-800">${escapeHtml(pet.nome)}</h4>
+            <p class="mt-1 text-sm text-slate-600">${escapeHtml(pet.desc || "Conheça este pet no anúncio.")}</p>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-pink-800">
+              <span class="rounded-full bg-pink-50 px-3 py-1">${escapeHtml(speciesLabels[pet.especie] || pet.especie || "Espécie não informada")}</span>
+              ${pet.porte ? `<span class="rounded-full bg-pink-50 px-3 py-1">Porte ${escapeHtml(pet.porte)}</span>` : ""}
+              ${pet.idade ? `<span class="rounded-full bg-pink-50 px-3 py-1">${escapeHtml(pet.idade)}</span>` : ""}
+            </div>
+            <button onclick="irParaPetNoFeed(${pet.id})"
+              class="mt-4 w-full rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-pink-700">
+              Conhecer ${escapeHtml(pet.nome)}
+            </button>
+          </div>
+        </article>
+      `).join("")}
+    </div>
+  `
+}
+
+function reiniciarDesafioMatch() {
+  matchPreferences = { especie: "", porte: "", idade: "" }
+  renderOpcoesDesafioMatch()
+  document.getElementById("matchResults").innerHTML = `
+    <p class="rounded-2xl bg-pink-50 p-5 text-sm text-slate-600">
+      Votem nas características acima e revelem os pets que combinam com a escolha da plateia!
+    </p>
+  `
+}
+
+function irParaPetNoFeed(petId) {
+  filtroIdade = "Todos"
+  filtroPorte = "Todos"
+  filtroEspecie = "Todos"
+  filtroDisponibilidade = "Todos"
+  buscaFeed = ""
+  const search = document.getElementById("buscaFeed")
+  if(search) search.value = ""
+  renderFeed()
+  showPage("feedPage")
+  const target = document.getElementById(`pet-card-${petId}`)
+  if(target) {
+    target.scrollIntoView({ behavior: "smooth", block: "center" })
+    target.focus({ preventScroll: true })
+  }
 }
 
 function abrirPerfilPublico(id){
@@ -1969,6 +2359,8 @@ async function abrirConversa(tutorId, tutorNome){
   try {
     const data = await apiRequest(`/api/messages/?with=${encodeURIComponent(tutorId)}`)
     canal.mensagens = data.messages
+    canal.unreadCount = 0
+    updateMessageUnreadCount(data.unreadCount)
     showPage("chatPage")
     renderChats()
   } catch(error) {
@@ -2019,8 +2411,14 @@ function renderChats(){
 
   meusCanais.forEach(c => {
     const outroNome = escapeHtml(c.outroNome || "Contato")
+    const unreadBadge = c.unreadCount
+      ? `<span class="rounded-full bg-pink-600 px-2 py-0.5 text-xs font-bold text-white">${c.unreadCount} não lida${c.unreadCount === 1 ? "" : "s"}</span>`
+      : ""
     html += `<div class="mb-4 rounded-xl border border-pink-100 bg-pink-50 p-3">
-      <p class="mb-2 font-bold text-slate-700">💬 ${outroNome}</p>`
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="abrirConversa(${c.outroId})" class="font-bold text-slate-700 hover:text-pink-600">💬 ${outroNome}</button>
+        ${unreadBadge}
+      </div>`
 
     c.mensagens.forEach(m => {
       const minhaMensagem = m.remetenteId === usuario.id
@@ -2070,6 +2468,7 @@ async function responder(id){
     const data = await apiRequest(`/api/messages/?with=${encodeURIComponent(id)}`)
     const canal = chats.find(item => item.outroId === id)
     if(canal) canal.mensagens = data.messages
+    updateMessageUnreadCount(data.unreadCount)
     renderChats()
   } catch(error) {
     alert(error.message)
@@ -2173,6 +2572,263 @@ async function abrirPainelTutor() {
 
   }
 
+async function abrirMinhasAdocoes() {
+  if (!usuario) {
+    return alert("Entre na sua conta para acompanhar suas solicitações.")
+  }
+
+  showPage("minhasAdocoesPage")
+  const list = document.getElementById("minhasAdocoesLista")
+  list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Carregando suas solicitações…</p>`
+  try {
+    const data = await apiRequest("/api/my-adoptions/")
+    myAdoptions = data.adoptions
+  } catch(error) {
+    list.innerHTML = `<p class="rounded-xl bg-red-50 p-5 text-sm text-red-700">${escapeHtml(error.message)}</p>`
+    return
+  }
+
+  const statusLabels = {
+    solicitada: "Aguardando resposta",
+    aprovada: "Aprovada",
+    recusada: "Não aprovada",
+    concluida: "Adoção concluída",
+    cancelada: "Cancelada por você",
+  }
+  const statusStyles = {
+    solicitada: "bg-amber-100 text-amber-800",
+    aprovada: "bg-green-100 text-green-800",
+    recusada: "bg-slate-100 text-slate-700",
+    concluida: "bg-pink-100 text-pink-800",
+    cancelada: "bg-slate-100 text-slate-700",
+  }
+
+  if (!myAdoptions.length) {
+    list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Você ainda não enviou solicitações de adoção.</p>`
+    return
+  }
+
+  list.innerHTML = myAdoptions.map(item => `
+    <article class="rounded-2xl border border-pink-100 bg-pink-50/50 p-4">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <h3 class="font-bold text-slate-800">${escapeHtml(item.petNome)}</h3>
+        <span class="rounded-full px-3 py-1 text-xs font-bold ${statusStyles[item.status] || "bg-slate-100 text-slate-700"}">
+          ${escapeHtml(statusLabels[item.status] || item.status)}
+        </span>
+      </div>
+      <p class="mt-2 text-sm text-slate-600">Solicitada em ${new Date(item.dataSolicitacao).toLocaleDateString("pt-BR")}</p>
+      ${item.observacoes ? `<p class="mt-3 text-sm text-slate-700">${escapeHtml(item.observacoes)}</p>` : ""}
+      ${item.status === "solicitada" ? `
+        <button onclick="cancelarSolicitacaoAdocao(${item.id})" class="mt-4 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50">
+          Desistir da solicitação
+        </button>
+      ` : ""}
+    </article>
+  `).join("")
+}
+
+async function cancelarSolicitacaoAdocao(adoptionId) {
+  if (!window.confirm("Deseja mesmo cancelar esta solicitação de adoção?")) return
+  try {
+    await apiRequest(`/api/adoptions/${adoptionId}/cancel/`, { method: "POST" })
+    await abrirMinhasAdocoes()
+  } catch(error) {
+    alert(error.message)
+  }
+}
+
+function updateNotificationUnreadCount(count) {
+  const badge = document.getElementById("notificationUnreadCount")
+  badge.textContent = count
+  badge.classList.toggle("hidden", count === 0)
+  document.getElementById("notificationsMenuItem").setAttribute(
+    "aria-label",
+    `Notificações, ${count} não lidas`
+  )
+}
+
+function updateMessageUnreadCount(count) {
+  const badge = document.getElementById("messageUnreadCount")
+  badge.textContent = count
+  badge.classList.toggle("hidden", count === 0)
+  document.getElementById("messagesMenuItem").setAttribute(
+    "aria-label",
+    `Mensagens, ${count} não lidas`
+  )
+}
+
+async function denunciarAnuncio(petId) {
+  if(!usuario) return alert("Entre na sua conta para denunciar um anúncio.")
+  const reasonOptions = [
+    ["informacoes_falsas", "Informações falsas"],
+    ["conteudo_inadequado", "Conteúdo inadequado"],
+    ["possivel_golpe", "Possível golpe"],
+    ["duplicado", "Anúncio duplicado"],
+    ["outro", "Outro"],
+  ]
+  const reasonMenu = reasonOptions
+    .map(([value, label], index) => `${index + 1}. ${label}`)
+    .join("\n")
+  const selection = prompt(`Qual é o motivo da denúncia?\n${reasonMenu}`, "1")
+  if(selection === null) return
+  const selectedReason = reasonOptions[Number(selection) - 1]
+  if(!selectedReason) return alert("Selecione um dos motivos apresentados.")
+  const details = prompt("Inclua detalhes para ajudar a equipe (opcional).", "") || ""
+  try {
+    await apiRequest("/api/reports/", {
+      method: "POST",
+      body: { pet_id: petId, motivo: selectedReason[0], detalhes: details }
+    })
+    alert("Denúncia enviada. A equipe irá analisá-la.")
+  } catch(error) {
+    alert(error.message)
+  }
+}
+
+async function abrirPainelDenuncias() {
+  if(!isAdmin) return alert("Somente a equipe pode revisar denúncias.")
+  showPage("reportsPage")
+  const list = document.getElementById("reportsList")
+  list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Carregando denúncias…</p>`
+  try {
+    const data = await apiRequest("/api/reports/")
+    reports = data.reports
+    renderDenuncias()
+  } catch(error) {
+    list.innerHTML = `<p class="rounded-xl bg-red-50 p-5 text-sm text-red-700">${escapeHtml(error.message)}</p>`
+  }
+}
+
+function renderDenuncias() {
+  const list = document.getElementById("reportsList")
+  if(!reports.length) {
+    list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Não há denúncias para revisar.</p>`
+    return
+  }
+  const statusLabels = {
+    pendente: "Pendente",
+    resolvida: "Ação tomada",
+    descartada: "Sem ação",
+  }
+  list.innerHTML = reports.map(report => `
+    <article class="rounded-2xl border border-pink-100 bg-pink-50/50 p-4">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <h3 class="font-bold text-slate-800">${escapeHtml(report.petNome)}</h3>
+        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+          ${escapeHtml(statusLabels[report.status] || report.status)}
+        </span>
+      </div>
+      ${report.petFoto ? `<img src="${escapeHtml(report.petFoto)}" alt="Anúncio de ${escapeHtml(report.petNome)}" class="mt-3 max-h-48 rounded-xl object-cover">` : ""}
+      ${report.petDescricao ? `<p class="mt-2 text-sm text-slate-600">${escapeHtml(report.petDescricao)}</p>` : ""}
+      ${report.anunciante ? `<p class="mt-2 text-sm text-slate-700"><b>Anunciante:</b> ${escapeHtml(report.anunciante)}</p>` : `<p class="mt-2 text-sm text-slate-500">O anúncio não está mais disponível.</p>`}
+      <p class="mt-2 text-sm text-slate-700"><b>Motivo:</b> ${escapeHtml(report.motivo)}</p>
+      <p class="mt-1 text-sm text-slate-700"><b>Denunciante:</b> ${escapeHtml(report.denunciante)} (${escapeHtml(report.denuncianteEmail)})</p>
+      ${report.detalhes ? `<p class="mt-2 whitespace-pre-wrap text-sm text-slate-600">${escapeHtml(report.detalhes)}</p>` : ""}
+      <p class="mt-2 text-xs text-slate-500">Recebida em ${new Date(report.criadaEm).toLocaleString("pt-BR")}</p>
+      ${report.notaRevisao ? `<p class="mt-2 text-sm text-slate-600"><b>Nota da equipe:</b> ${escapeHtml(report.notaRevisao)}</p>` : ""}
+      ${report.status === "pendente" ? `
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button onclick="revisarDenuncia(${report.id}, 'resolvida')" class="rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white">Ação tomada</button>
+          <button onclick="revisarDenuncia(${report.id}, 'descartada')" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">Sem ação</button>
+        </div>
+      ` : ""}
+    </article>
+  `).join("")
+}
+
+async function revisarDenuncia(reportId, status) {
+  const note = prompt("Nota interna para o histórico (opcional).", "") || ""
+  try {
+    await apiRequest(`/api/reports/${reportId}/`, {
+      method: "PATCH",
+      body: { status, nota_revisao: note }
+    })
+    await abrirPainelDenuncias()
+  } catch(error) {
+    alert(error.message)
+  }
+}
+
+async function atualizarConversas() {
+  if(!usuario || chatRefreshAtivo) return
+  chatRefreshAtivo = true
+  try {
+    const data = await apiRequest("/api/conversations/")
+    const changed = JSON.stringify(chats) !== JSON.stringify(data.conversations)
+    chats = data.conversations
+    updateMessageUnreadCount(data.unreadCount)
+    if(changed && !document.getElementById("chatPage").classList.contains("hidden")){
+      renderChats()
+    }
+  } catch(error) {
+    console.error("Não foi possível atualizar as conversas:", error)
+  } finally {
+    chatRefreshAtivo = false
+  }
+}
+
+function renderNotifications() {
+  const list = document.getElementById("notificationsList")
+  if (!notifications.length) {
+    list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Você não tem notificações.</p>`
+    return
+  }
+
+  list.innerHTML = notifications.map(item => `
+    <article class="rounded-xl border p-4 ${item.lida ? "border-slate-200 bg-white" : "border-pink-200 bg-pink-50"}">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-slate-800">${escapeHtml(item.titulo)}</h3>
+          <p class="mt-1 text-sm text-slate-700">${escapeHtml(item.mensagem)}</p>
+          <p class="mt-2 text-xs text-slate-500">${new Date(item.data).toLocaleString("pt-BR")}</p>
+        </div>
+        <button type="button" data-notification-id="${item.id}" ${item.lida ? "disabled" : ""}
+                class="rounded-lg border border-pink-200 px-3 py-2 text-xs font-bold text-pink-700 disabled:cursor-default disabled:border-slate-200 disabled:text-slate-500">
+          ${item.lida ? "Lida" : "Marcar como lida"}
+        </button>
+      </div>
+    </article>
+  `).join("")
+}
+
+async function abrirNotificacoes() {
+  if (!usuario) {
+    return alert("Entre na sua conta para consultar notificações.")
+  }
+
+  showPage("notificationsPage")
+  const list = document.getElementById("notificationsList")
+  list.innerHTML = `<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">Carregando notificações…</p>`
+  try {
+    const data = await apiRequest("/api/notifications/")
+    notifications = data.notifications
+    updateNotificationUnreadCount(data.unreadCount)
+    renderNotifications()
+  } catch(error) {
+    list.innerHTML = `<p class="rounded-xl bg-red-50 p-5 text-sm text-red-700">${escapeHtml(error.message)}</p>`
+  }
+}
+
+async function marcarNotificacaoLida(notificationId) {
+  try {
+    const data = await apiRequest(`/api/notifications/${notificationId}/read/`, { method: "POST" })
+    notifications = notifications.map(item => (
+      item.id === notificationId ? { ...item, lida: true } : item
+    ))
+    updateNotificationUnreadCount(data.unreadCount)
+    renderNotifications()
+  } catch(error) {
+    alert(error.message)
+  }
+}
+
+document.getElementById("notificationsList").addEventListener("click", event => {
+  const button = event.target.closest("[data-notification-id]")
+  if (button && !button.disabled) {
+    marcarNotificacaoLida(Number(button.dataset.notificationId))
+  }
+})
+
 // ==========================
 function render(){
   renderFeed()
@@ -2192,9 +2848,13 @@ function toggleSidebar(){
 function showPage(pageId){
   const pages = [
     "feedPage",
+    "matchChallengePage",
     "chatPage",
     "videosPage",
-    "painelTutorPage"
+    "painelTutorPage",
+    "minhasAdocoesPage",
+    "notificationsPage",
+    "reportsPage"
 ]
   pages.forEach(id => {
     const page = document.getElementById(id)
@@ -2211,8 +2871,24 @@ function showPage(pageId){
 
   const isChat = pageId === "chatPage"
   const isVideos = pageId === "videosPage"
-  document.getElementById("infoBox").classList.toggle("hidden", isChat || isVideos)
-  document.getElementById("filtroBox").classList.toggle("hidden", isChat || isVideos)
+  const isReports = pageId === "reportsPage"
+  const isMatchChallenge = pageId === "matchChallengePage"
+  document.getElementById("infoBox").classList.toggle(
+    "hidden",
+    isChat || isVideos || isReports || isMatchChallenge
+  )
+  document.getElementById("filtroBox").classList.toggle(
+    "hidden",
+    isChat || isVideos || isReports || isMatchChallenge
+  )
+  if(chatRefreshTimer){
+    clearInterval(chatRefreshTimer)
+    chatRefreshTimer = null
+  }
+  if(isChat && usuario){
+    chatRefreshTimer = setInterval(atualizarConversas, 5000)
+    atualizarConversas()
+  }
 }
 
 // funções extras opcionais
@@ -2367,6 +3043,17 @@ async function restaurarSessao(){
     if(params.get("chat") === "1"){
       if(usuario) abrirChat()
       else abrirLogin()
+    }
+    if(params.get("reset") === "1"){
+      const uid = params.get("uid")
+      const token = params.get("token")
+      if(uid && token){
+        abrirFormularioRedefinicao(uid, token)
+      } else {
+        abrirRecuperacao()
+        document.getElementById("passwordResetStatus").textContent =
+          "O link de redefinição está incompleto ou inválido."
+      }
     }
   } catch(error) {
     console.error(error)
