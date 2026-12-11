@@ -48,7 +48,7 @@ Na raiz do projeto, crie o arquivo `.env` a partir do exemplo:
 Copy-Item .env.example .env
 ```
 
-Edite `.env` com o usuário e a senha do seu MySQL e substitua `DJANGO_SECRET_KEY` por uma chave aleatória. Você pode gerar uma com:
+Edite `.env` com o usuário e a senha do seu MySQL e substitua `DJANGO_SECRET_KEY` por uma chave aleatória. O Django ativa `STRICT_TRANS_TABLES` em cada conexão para rejeitar valores inválidos ou truncados. Você pode gerar a chave com:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(50))"
@@ -79,6 +79,10 @@ Abra <http://127.0.0.1:8000/>. A aplicação e a API devem ser acessadas pelo se
 
 O painel administrativo fica em <http://127.0.0.1:8000/admin/>.
 
+### Recuperação de senha por e-mail
+
+Em desenvolvimento, se `EMAIL_HOST` não estiver configurado, o Django usa o backend de console e imprime o link de redefinição no terminal do servidor. Para enviar e-mails de verdade, configure no `.env` o host, a porta, o usuário e a senha SMTP, `EMAIL_USE_TLS` e `DEFAULT_FROM_EMAIL`; mantenha as credenciais fora do Git. O link expira após 60 minutos por padrão (`PASSWORD_RESET_TIMEOUT`) e só pode ser usado uma vez. A resposta da solicitação não revela se o endereço está cadastrado.
+
 ### Aprovação de contas de ONG
 
 No cadastro, uma ONG informa a razão social e um CNPJ válido, que pode ser numérico ou alfanumérico. A solicitação fica pendente até análise manual. Enquanto aguarda, a conta pode entrar e navegar, mas não pode publicar ou gerenciar pets, stories ou solicitações de adoção. Contas de ONG já existentes também ficam pendentes após a migration; seus responsáveis podem preencher os dados pelo perfil.
@@ -97,6 +101,12 @@ Para analisar uma conta:
 5. Salve a alteração. O resultado e, em caso de rejeição, o motivo aparecem para a ONG no aplicativo. A organização pode corrigir os dados pelo perfil e reenviar a solicitação.
 
 Se ainda não houver uma conta administrativa, crie uma na raiz do projeto com `python manage.py createsuperuser`.
+
+### Acompanhamento de adoções
+
+Depois de entrar, usuários podem abrir **Minhas adoções** no menu para consultar as solicitações enviadas e seus status: aguardando resposta, aprovada, não aprovada, concluída ou cancelada. É possível desistir enquanto a solicitação ainda aguarda resposta; o histórico é mantido e o tutor recebe uma notificação. A lista é atualizada ao abrir a tela. **Mensagens** exibe a quantidade de mensagens não lidas e atualiza as conversas automaticamente a cada cinco segundos enquanto a tela está aberta; abrir uma conversa marca as mensagens recebidas como lidas. Em **Notificações**, também podem consultar avisos de novas mensagens e decisões de adoção e marcar cada aviso como lido. Cada usuário vê apenas as próprias solicitações e notificações; tutores e ONGs aprovadas continuam usando **Meus Pets** para analisar as solicitações recebidas.
+
+Usuários autenticados podem escolher **Denunciar anúncio** em um anúncio de outra pessoa, informar o motivo e enviar detalhes opcionais. A equipe pode abrir **Revisar denúncias** no menu administrativo, marcar a denúncia como ação tomada ou sem ação e registrar uma nota interna. O histórico é preservado, e cada usuário só pode denunciar uma vez o mesmo anúncio.
 
 Fotos de perfil, pets e histórias aceitam JPEG ou PNG de até 800 KB. O servidor valida o conteúdo da imagem e o regrava antes de armazená-la.
 
@@ -130,8 +140,8 @@ Use contas e informações fictícias; não use senhas ou dados pessoais reais. 
 3. Entre com `demo.ong.pendente@petsocial.test` e confira que a conta pendente não consegue publicar.
 4. Em outra janela, entre no Django Admin (`/admin/`) com a conta administrativa, abra **Usuários**, localize **ONG Amigos dos Animais (demonstração)** e altere **Status ONG** para **Aprovada**.
 5. Volte à sessão da ONG, entre novamente se necessário e publique um pet fictício com uma imagem apropriada.
-6. Em uma terceira sessão, entre com `demo.adotante@petsocial.test` e solicite a adoção do pet recém-publicado.
-7. Volte à sessão da ONG e aprove a solicitação. Confira que o status aparece atualizado para as duas contas.
+6. Para envolver a plateia, entre com `demo.adotante@petsocial.test`, abra **Desafio do Match** no menu e deixe o público escolher espécie, porte e idade. Revele os anúncios disponíveis que correspondem aos critérios e abra um pet pelo botão **Conhecer**.
+7. Solicite a adoção do pet escolhido e volte à sessão da ONG para aprovar. Confira que o status aparece atualizado para as duas contas.
 
 O seed também cria dois pets para a ONG já aprovada e uma solicitação pendente para a Mel, úteis para mostrar o feed sem cadastrar conteúdo ao vivo. Antes de apresentar, confirme que o servidor inicia sem erros, que o banco `petsocial` tem as tabelas e que as três contas de ensaio conseguem entrar. Não faça alterações manuais nas tabelas pelo Workbench; use a aplicação e o Django Admin.
 

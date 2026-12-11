@@ -7,6 +7,16 @@ urlpatterns = [
     path("register/", views.register, name="api-register"),
     path("login/", views.sign_in, name="api-login"),
     path("logout/", views.sign_out, name="api-logout"),
+    path(
+        "password-reset/",
+        views.request_password_reset,
+        name="api-password-reset",
+    ),
+    path(
+        "password-reset/confirm/",
+        views.confirm_password_reset,
+        name="api-password-reset-confirm",
+    ),
     path("pets/", views.pets, name="api-pets"),
     path("pets/<int:pet_id>/", views.delete_pet, name="api-pet-delete"),
     path(
@@ -30,9 +40,35 @@ urlpatterns = [
         name="api-adoptions",
     ),
     path(
+        "my-adoptions/",
+        views.my_adoptions,
+        name="api-my-adoptions",
+    ),
+    path(
+        "notifications/",
+        views.notifications,
+        name="api-notifications",
+    ),
+    path(
+        "notifications/<int:notification_id>/read/",
+        views.mark_notification_read,
+        name="api-notification-read",
+    ),
+    path(
         "adoptions/<int:adoption_id>/",
         views.update_adoption,
         name="api-adoption-update",
+    ),
+    path(
+        "adoptions/<int:adoption_id>/cancel/",
+        views.cancel_adoption,
+        name="api-adoption-cancel",
+    ),
+    path("reports/", views.reports, name="api-reports"),
+    path(
+        "reports/<int:report_id>/",
+        views.review_report,
+        name="api-report-review",
     ),
     path("conversations/", views.conversations, name="api-conversations"),
     path("messages/", views.messages, name="api-messages"),
